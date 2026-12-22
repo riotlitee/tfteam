@@ -4,7 +4,7 @@ export default {
   slug: "set19-bodyguard-jax",
   name: "Bodyguard Jax",
   set: 19,
-  tier: "S",
+  tier: "A",
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
@@ -63,7 +63,7 @@ export default {
     "Jax can also hold Dawncore and Lich Bane.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-jaxdd",

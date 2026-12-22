@@ -55,7 +55,7 @@ export default {
     "At level 9, add Aphelios, Dr. Mundo and Nidalee to the board.",
     "Favor economy and item augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-ahri-alune",

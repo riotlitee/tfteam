@@ -57,7 +57,7 @@ export default {
     "Senna can also hold Gold Collector, Silvermere Dawn and Fishbones.",
     "Favor economy and item augments, in that order.",
   ],
-  updatedAt: "2026-12-16",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-sad-senna",

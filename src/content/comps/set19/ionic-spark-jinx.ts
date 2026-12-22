@@ -37,8 +37,8 @@ export default {
   early: [
     { apiName: "DA_Renekton19", hex: 22 },
     { apiName: "DA_Zoe19", hex: 23, items: ["TFT_Item_BlueBuff", "TFT_Item_JeweledGauntlet"] },
-    { apiName: "DA_Annie19", hex: 24 },
-    { apiName: "DA_Taric19", hex: 25 },
+    { apiName: "DA_Taric19", hex: 24 },
+    { apiName: "DA_Annie19", hex: 25 },
   ],
   augments: [
     "DA_ClutteredMind",
@@ -46,16 +46,16 @@ export default {
     "DA_AllThatShimmers",
     "DA_DuoQueue",
     "DA_BuriedTreasuresIII",
-    "DA_SmallGrabBag",
     "DA_EpicRolldown",
     "DA_CommerceCore",
+    "DA_TraitLadder",
   ],
   tips: [
     "On carousels and early slams, look for Blue Buff, Gargoyle Stoneplate, Needlessly Large Rod and Sparring Gloves.",
     "At level 9, add Alistar, Thresh and Vi to the board.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-ionic-spazz",
