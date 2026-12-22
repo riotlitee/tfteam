@@ -4,7 +4,7 @@ export default {
   slug: "set19-pentakill-mordekaiser",
   name: "Pentakill Mordekaiser",
   set: 19,
-  tier: "A",
+  tier: "C",
   playstyle: "Fast 8",
   difficulty: "Hard",
   summary:
@@ -55,7 +55,7 @@ export default {
     "At level 9, add Rakan and Yone to the board.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-chordekaiser",

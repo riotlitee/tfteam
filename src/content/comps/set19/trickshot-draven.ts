@@ -38,12 +38,11 @@ export default {
   ],
   early: [
     { apiName: "DA_Draven19", hex: 22, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_SpearOfShojin"] },
-    { apiName: "DA_Taric19", hex: 23 },
+    { apiName: "DA_Olaf19", hex: 23 },
     { apiName: "DA_Gnar19", hex: 24 },
-    { apiName: "DA_Olaf19", hex: 25 },
+    { apiName: "DA_Taric19", hex: 25 },
   ],
   augments: [
-    "DA_Swordsmith",
     "DA_SwordSmith1",
     "DA_SwordOverflow",
     "DA_ChampDeliveryPlus",
@@ -51,14 +50,16 @@ export default {
     "DA_SoloPlate",
     "DA_AllThatShimmers",
     "DA_LegionOfThrees",
+    "DA_ShimmerscaleEssence",
   ],
   tips: [
     "On carousels and early slams, look for Infinity Edge, B.F. Sword, Tear of the Goddess and Recurve Bow.",
     "At level 9, add Gnar, Gragas and Yorick to the board.",
-    "Kai'Sa can also hold Titanic Hydra and Gambler's Blade.",
+    "Kai'Sa can also hold Titanic Hydra, Gambler's Blade and IllBeats Emblem.",
+    "Draven can also hold Gold Collector and Silvermere Dawn.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-draven-kaisa",

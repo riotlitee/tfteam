@@ -52,11 +52,11 @@ export default {
   ],
   tips: [
     "On carousels and early slams, look for Infinity Edge, Tear of the Goddess, Giant's Belt and Chain Vest.",
-    "At level 9, add Thresh, Jhin and Jinx to the board.",
+    "At level 9, add Jinx, Janna and Lee Sin to the board.",
     "Xayah can also hold Blue Buff, Infinity Edge and Striker's Flail.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-xayah-flex",
