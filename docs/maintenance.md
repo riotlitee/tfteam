@@ -6,7 +6,7 @@ what recurs and what's known.
 ## Recurring tasks
 
 - **Fixing failed crawls.** When crawls fail, the Crawl workflow opens a "Crawls are failing" issue assigned to the
-  repository owner: at once if Riot rejected the key, otherwise after two failures in a row. It closes the issue after
+  maintainer: at once if Riot rejected the key, otherwise after two failures in a row. It closes the issue after
   the next successful crawl.
 - **Replacing a rejected API key.** Crawls use a personal API key, which doesn't expire, but Riot can still reject it
   (if it's regenerated or the product's approval lapses). Crawls then fail with "Riot rejected the API key" and the
@@ -26,7 +26,8 @@ what recurs and what's known.
   The import runs the checks before opening it, and it merges itself once CI passes, so look only at one that stays
   open. It needs:
   - The **GUIDES_TOKEN** repository secret (Settings → Secrets and variables → Actions): a fine-grained personal
-    access token for this repository only, with **Contents** and **Pull requests** read and write. GitHub holds CI on
+    access token with `riotlitee` as its resource owner (a token owned by a personal account can't write here), for this
+    repository only, with **Contents** and **Pull requests** read and write. GitHub holds CI on
     pull requests opened with a workflow's own token until someone approves the run, so the import uses yours. When
     the token expires the import fails with a GitHub error; create a new one and replace the secret.
   - **Allow auto-merge** turned on (Settings → General).

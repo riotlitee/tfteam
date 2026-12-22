@@ -4,12 +4,12 @@ The site is built and published by GitHub Actions to GitHub Pages; match data li
 
 ## Workflows
 
-| Workflow       | When                                                                       | What it does                                                                        |
-| -------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ci.yml`       | Pull requests and pushes to `dev`                                          | Lint, format check, game data, unit tests, build, browser smoke tests               |
-| `crawl.yml`    | Every 3 hours (at :15), or by hand                                         | Crawls ranked matches into R2 (only when the `CRAWL_ENABLED` variable is `true`)    |
-| `deploy.yml`   | Pushes to `main`, after each successful crawl, daily at 12:00 UTC, by hand | Game data, tests, stats build, Explorer upload, site build, publish to GitHub Pages |
-| `sync-dev.yml` | Pushes to `main`                                                           | Fast-forwards `dev` to `main`                                                       |
+| Workflow            | When                                                                       | What it does                                                                        |
+| ------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ci.yml`            | Pull requests, or by hand                                                  | Lint, format check, game data, unit tests, build, browser smoke tests               |
+| `crawl.yml`         | Every 3 hours (at :15), or by hand                                         | Crawls ranked matches into R2 (only when the `CRAWL_ENABLED` variable is `true`)    |
+| `deploy.yml`        | Pushes to `main`, after each successful crawl, daily at 12:00 UTC, by hand | Game data, tests, stats build, Explorer upload, site build, publish to GitHub Pages |
+| `import-guides.yml` | Thursdays at 05:23 UTC, or by hand                                         | Opens a pull request with TFT Academy's latest guides, which merges once CI passes  |
 
 Changes go through a pull request into `main`; merging deploys them.
 
@@ -19,21 +19,23 @@ and `src/lib/`) republishes the last stats build instead of rebuilding: its file
 
 ## Secrets and variables
 
-| Name                   | Kind     | Purpose                                                    |
-| ---------------------- | -------- | ---------------------------------------------------------- |
-| `RIOT_API_KEY`         | Secret   | Riot API key for the crawler                               |
-| `R2_ACCOUNT_ID`        | Secret   | Cloudflare account ID                                      |
-| `R2_ACCESS_KEY_ID`     | Secret   | R2 API token's access key                                  |
-| `R2_SECRET_ACCESS_KEY` | Secret   | R2 API token's secret                                      |
-| `R2_BUCKET`            | Secret   | The private stats bucket                                   |
-| `CRAWL_ENABLED`        | Variable | `true` to run scheduled crawls                             |
-| `R2_PUBLIC_BUCKET`     | Variable | The public bucket for the Explorer's files and frozen sets |
-| `EXPLORER_PUBLIC_URL`  | Variable | That bucket's public URL                                   |
+| Name                   | Kind     | Purpose                                                                                |
+| ---------------------- | -------- | -------------------------------------------------------------------------------------- |
+| `RIOT_API_KEY`         | Secret   | Riot API key for the crawler                                                           |
+| `R2_ACCOUNT_ID`        | Secret   | Cloudflare account ID                                                                  |
+| `R2_ACCESS_KEY_ID`     | Secret   | R2 API token's access key                                                              |
+| `R2_SECRET_ACCESS_KEY` | Secret   | R2 API token's secret                                                                  |
+| `R2_BUCKET`            | Secret   | The private stats bucket                                                               |
+| `GUIDES_TOKEN`         | Secret   | Token the guide import opens its pull request with (see [Maintenance](maintenance.md)) |
+| `CRAWL_ENABLED`        | Variable | `true` to run scheduled crawls                                                         |
+| `R2_PUBLIC_BUCKET`     | Variable | The public bucket for the Explorer's files and frozen sets                             |
+| `EXPLORER_PUBLIC_URL`  | Variable | That bucket's public URL                                                               |
 
-The secrets belong to the `production` environment (Settings → Environments), which only `main` may deploy to, so a
-workflow run from any other branch can't reach production storage. Set them with `gh secret set NAME --env production`
-(it prompts for the value, so it never lands in your shell history). The variables are repository variables:
-`CRAWL_ENABLED` decides whether the crawl job runs at all, which is settled before the job's environment is.
+`GUIDES_TOKEN` is a repository secret. The other secrets belong to the `production` environment (Settings →
+Environments), which only `main` may deploy to, so a workflow run from any other branch can't reach production storage.
+Set them with `gh secret set NAME --env production` (it prompts for the value, so it never lands in your shell history).
+The variables are repository variables: `CRAWL_ENABLED` decides whether the crawl job runs at all, which is settled
+before the job's environment is.
 
 ## Setting up crawling
 
