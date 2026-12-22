@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [dev]
   # To run CI on a branch by hand.
   workflow_dispatch:
 

@@ -6,11 +6,10 @@ The site is built and published by GitHub Actions to GitHub Pages; match data li
 
 | Workflow            | When                                                                       | What it does                                                                        |
 | ------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ci.yml`            | Pull requests and pushes to `dev`                                          | Lint, format check, game data, unit tests, build, browser smoke tests               |
+| `ci.yml`            | Pull requests, or by hand                                                  | Lint, format check, game data, unit tests, build, browser smoke tests               |
 | `crawl.yml`         | Every 3 hours (at :15), or by hand                                         | Crawls ranked matches into R2 (only when the `CRAWL_ENABLED` variable is `true`)    |
 | `deploy.yml`        | Pushes to `main`, after each successful crawl, daily at 12:00 UTC, by hand | Game data, tests, stats build, Explorer upload, site build, publish to GitHub Pages |
 | `import-guides.yml` | Thursdays at 05:23 UTC, or by hand                                         | Opens a pull request with TFT Academy's latest guides, which merges once CI passes  |
-| `sync-dev.yml`      | Pushes to `main`                                                           | Fast-forwards `dev` to `main`                                                       |
 
 Changes go through a pull request into `main`; merging deploys them.
 
