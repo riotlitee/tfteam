@@ -49,7 +49,7 @@ export default {
     "Jhin can also hold Gold Collector, Fishbones and Hitmaker Emblem.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-jhin-flex",

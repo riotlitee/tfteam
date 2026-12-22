@@ -4,7 +4,7 @@ export default {
   slug: "set19-jazz-bard",
   name: "Jazz Bard",
   set: 19,
-  tier: "C",
+  tier: "B",
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
@@ -50,7 +50,7 @@ export default {
     "At level 9, add Vi to the board.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-sad-sax",

@@ -4,7 +4,7 @@ export default {
   slug: "set19-renegade-qiyana",
   name: "Renegade Qiyana",
   set: 19,
-  tier: "A",
+  tier: "S",
   playstyle: "Reroll",
   difficulty: "Medium",
   summary:
@@ -23,7 +23,7 @@ export default {
       star: 3,
       items: ["TFT_Item_GargoyleStoneplate", "TFT_Item_Redemption", "TFT_Item_Crownguard"],
     },
-    { apiName: "DA_KSante19", hex: 6 },
+    { apiName: "DA_Ekko19", hex: 6 },
     { apiName: "DA_Kennen19", hex: 13 },
     {
       apiName: "DA_Evelynn19",
@@ -34,7 +34,7 @@ export default {
     },
     { apiName: "DA_Graves19", hex: 21, items: ["TFT_Item_ThiefsGloves"] },
     { apiName: "DA_Aurora19", hex: 22, items: ["TFT_Item_Morellonomicon"] },
-    { apiName: "DA_Ekko19", hex: 27 },
+    { apiName: "DA_Leona19", hex: 27 },
   ],
   early: [
     { apiName: "DA_Evelynn19", hex: 22, carry: true },
@@ -44,21 +44,22 @@ export default {
   ],
   augments: [
     "DA_Renegade19_HighRolling",
-    "DA_MarksmanApprentice",
     "DA_TradeSector",
     "DA_SoloPlate",
     "DA_19_RenegadeCirclet",
     "DA_19_RenegadeCrown",
     "DA_AllThatShimmers",
     "DA_RadiantRelic",
+    "DA_HeroicGrabBag",
   ],
   tips: [
     "On carousels and early slams, look for Hand Of Justice, Sparring Gloves, B.F. Sword and Chain Vest.",
-    "At level 9, add Akali (True Damage) and Pyke to the board.",
-    "Qiyana can also hold Infinity Force, Mittens and Gold Collector.",
+    "At level 9, add K'Sante, Akali (True Damage) and Pyke to the board.",
+    "Qiyana can also hold K/DA Emblem.",
+    "Qiyana can also hold Gold Collector, Fishbones and Silvermere Dawn.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-17",
+  updatedAt: "2026-12-22",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-samira-qiyana",
