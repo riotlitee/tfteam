@@ -51,7 +51,7 @@ jobs:
           BUDGET: ${{ inputs.budget-minutes || '45' }}
           PLATFORMS: ${{ inputs.platforms }}
 
-  # Opens an issue, assigned to the repository owner, when crawls fail, and closes it once one succeeds. A failing crawl
+  # Opens an issue, assigned to the maintainer, when crawls fail, and closes it once one succeeds. A failing crawl
   # doesn't stop deploys, so without this the site's stats can go stale for weeks unnoticed.
   alert:
     needs: crawl
@@ -118,7 +118,8 @@ jobs:
             await github.rest.issues.create({
               ...repo,
               title,
-              assignees: [repo.owner],
+              // A user, not repo.owner: that's an organization, which GitHub can't assign issues to.
+              assignees: ["zhenga8533"],
               body: [
                 ...cause,
                 "",
