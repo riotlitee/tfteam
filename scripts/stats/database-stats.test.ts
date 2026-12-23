@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { AutoComp, ChampionStats } from "../../src/lib/data/schema.ts";
+import { MIN_LISTED_GAMES } from "../../src/lib/game/stat-line.ts";
 import type { ResolvedBoard } from "./boards.ts";
-import { DatabaseAccumulator, MIN_DATABASE_GAMES } from "./database-stats.ts";
+import { ChampionAccumulator } from "./champion-stats.ts";
+import { DatabaseAccumulator } from "./database-stats.ts";
 
 const board = (placement: number, items: string[], traits: string[]): ResolvedBoard => ({
   placement,
@@ -15,9 +17,18 @@ const board = (placement: number, items: string[], traits: string[]): ResolvedBo
 
 describe("DatabaseAccumulator", () => {
   const database = new DatabaseAccumulator();
-  const games = MIN_DATABASE_GAMES.pair;
-  for (let i = 0; i < games; i++) database.add(board(2, ["Blue", "Gauntlet"], ["Blossom"]));
-  for (let i = 0; i < games; i++) database.add(board(6, ["Gauntlet"], []));
+  const accumulator = new ChampionAccumulator();
+  const games = 50;
+  const repeat = (count: number, row: ResolvedBoard) => {
+    for (let i = 0; i < count; i++) {
+      database.add(row);
+      accumulator.add(row);
+    }
+  };
+  repeat(games, board(2, ["Blue", "Gauntlet"], ["Blossom", "Arcanist"]));
+  repeat(games, board(6, ["Gauntlet"], []));
+  repeat(MIN_LISTED_GAMES - 1, board(4, ["Rageblade", "Rageblade"], ["Blossom"]));
+  repeat(MIN_LISTED_GAMES, board(4, ["Deathcap", "Deathcap"], []));
 
   const champions = [
     { apiName: "Ahri", builds: [{ items: ["Gauntlet"], games: 100, avg: 4, score: 4, delta: -0.5 }] },
@@ -25,12 +36,29 @@ describe("DatabaseAccumulator", () => {
   const comps = [
     { id: "c1", units: [{ apiName: "Ahri", items: ["Blue"] }], traits: [{ trait: "Blossom" }] },
   ] as unknown as AutoComp[];
-  const { items, traits } = database.results(champions, comps);
+  const { items, traits } = database.results(champions, accumulator.itemBuilds(), comps);
   const gauntlet = items.find((item) => item.apiName === "Gauntlet")!;
 
-  it("compares an item's pairings against the item's own average", () => {
-    // Gauntlet averages 4th; with Blue Buff it averaged 2nd.
-    expect(gauntlet.pairs).toMatchObject([{ item: "Blue", games, avg: 2, delta: -2 }]);
+  it("compares builds and traits with an item against the item's own average", () => {
+    // Gauntlet averages 4th; with Blue Buff, on boards with both traits, it averaged 2nd.
+    expect(gauntlet.builds).toMatchObject([{ items: ["Blue", "Gauntlet"], games, avg: 2, delta: -2, play: 0.5 }]);
+    expect(gauntlet.traits).toMatchObject([
+      { trait: "Blossom", minUnits: 2, games, avg: 2, delta: -2, play: 0.5 },
+      { trait: "Arcanist", minUnits: 2, games, avg: 2, delta: -2, play: 0.5 },
+    ]);
+  });
+
+  it("lists two copies of an item once, and nothing with too few games", () => {
+    const builds = (apiName: string) => items.find((item) => item.apiName === apiName)?.builds;
+    expect(builds("Deathcap")).toMatchObject([{ items: ["Deathcap", "Deathcap"], games: MIN_LISTED_GAMES }]);
+    expect(builds("Rageblade")).toEqual([]);
+  });
+
+  it("lists other traits active alongside a trait", () => {
+    const traitsWith = (apiName: string) =>
+      traits.find((trait) => trait.apiName === apiName)?.traits?.map(({ trait }) => trait);
+    expect(traitsWith("Blossom")).toEqual(["Arcanist"]);
+    expect(traitsWith("Arcanist")).toEqual(["Blossom"]);
   });
 
   it("takes holders from the champions' single-item builds", () => {

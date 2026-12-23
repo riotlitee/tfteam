@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { SetData } from "../../src/lib/data/schema.ts";
 import type { BoardRow } from "../store/types.ts";
 import { BoardResolver } from "./boards.ts";
-import { ChampionAccumulator, itemSubsets, MIN_CHAMPION_GAMES } from "./champion-stats.ts";
+import { isLowSample, MIN_LISTED_GAMES } from "../../src/lib/game/stat-line.ts";
+import { ChampionAccumulator, itemSubsets } from "./champion-stats.ts";
 
 const data = {
   number: 18,
-  champions: [{ apiName: "Ahri" }, { apiName: "Sett" }, { apiName: "Lux" }],
+  champions: [{ apiName: "Ahri" }, { apiName: "Sett" }, { apiName: "Lux" }, { apiName: "Volibear" }],
   traits: [
     {
       apiName: "Blossom",
@@ -50,7 +51,7 @@ describe("ChampionAccumulator", () => {
     for (let i = 0; i < count; i++) accumulator.add(resolver.board(row));
   };
   repeat(
-    MIN_CHAMPION_GAMES.build2,
+    30,
     board(
       2,
       [
@@ -61,13 +62,16 @@ describe("ChampionAccumulator", () => {
     ),
   );
   repeat(
-    MIN_CHAMPION_GAMES.build1,
+    50,
     board(7, [
       ["Ahri", 1, ["BB"]],
       ["Sett", 1, []],
       ["Lux_Coven", 1, []],
     ]),
   );
+  // Too few games to list Volibear, and just enough for Gauntlet.
+  repeat(MIN_LISTED_GAMES - 1, board(4, [["Volibear", 1, ["BB"]]]));
+  repeat(MIN_LISTED_GAMES, board(4, [["Sett", 1, ["JG"]]]));
   const results = new Map(accumulator.results().map((stats) => [stats.apiName, stats]));
   const ahri = results.get("Ahri")!;
 
@@ -81,8 +85,6 @@ describe("ChampionAccumulator", () => {
     const builds = new Map(ahri.builds.map((build) => [build.items.join("+"), build]));
     expect(builds.get("BB")?.games).toBe(80);
     expect(builds.get("BB+JG")?.games).toBe(30);
-    // Single JG has 30 games, below the 50-game minimum for single items.
-    expect(builds.has("JG")).toBe(false);
     expect([...builds.keys()].some((key) => key.includes("Rod"))).toBe(false);
     expect(builds.get("BB+JG")!.delta).toBeLessThan(0);
   });
@@ -93,7 +95,20 @@ describe("ChampionAccumulator", () => {
       ["Lux", 50],
     ]);
     expect(ahri.partners[1]!.delta).toBeGreaterThan(0);
-    // Blossom appears on 30 boards, below the 50-game partner minimum.
-    expect(ahri.traits).toEqual([]);
+    expect(ahri.traits).toMatchObject([{ trait: "Blossom", minUnits: 5, games: 30 }]);
+  });
+
+  it("lists low samples, but not combinations with next to no games", () => {
+    const [gauntlet] = results.get("Sett")!.builds;
+    expect(gauntlet).toMatchObject({ items: ["JG"], games: MIN_LISTED_GAMES });
+    expect(isLowSample(gauntlet!)).toBe(true);
+    expect(results.get("Volibear")!.builds).toEqual([]);
+  });
+
+  it("adds up item builds over every champion", () => {
+    const builds = accumulator.itemBuilds();
+    expect(builds.get("BB")?.[0]).toBe(80 + MIN_LISTED_GAMES - 1);
+    expect(builds.get("JG")?.[0]).toBe(30 + MIN_LISTED_GAMES);
+    expect(builds.get("BB,JG")?.[0]).toBe(30);
   });
 });

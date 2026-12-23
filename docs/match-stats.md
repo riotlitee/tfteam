@@ -55,7 +55,8 @@ against a timeline read from [Riot's patch notes](https://teamfighttactics.leagu
 - **Tiers:** pages show each entry's real average placement. Tiers and "best" orderings rank by that average pulled
   toward 4.5 when there are few games, so a handful of lucky games can't top a list. The top 10% are S, the next 25%
   A, the next 35% B and the rest C. Entries with too few games for a tier are listed as not ranked yet; under 30
-  games is marked low sample everywhere. `src/content/tierlists` can override individual tiers.
+  games is marked low sample everywhere. Tables of combinations (builds, partners, traits, the Explorer's results) list
+  them from 10 games, greyed out after the rest; fewer than that says nothing, so they're left out. `src/content/tierlists` can override individual tiers.
 - **Rank floors** (Master+, Diamond+, Emerald+, …): each has its own tier lists and comps when it has enough games and
   differs from its neighbours by at least 10% in matches.
 - **Regions:** tier lists and Compare can narrow to one region at the default floor, once it has 1,000 matches.
@@ -67,6 +68,9 @@ against a timeline read from [Riot's patch notes](https://teamfighttactics.leagu
 - **Champion pages:** item builds (1–3 item subsets) with a best-next-item finder, and best partners and traits, each
   compared with the champion's own average (the Δ column). Boards with more items place better simply because the
   player is ahead, so Δ is the fairer comparison.
+- **Item pages:** best holders, the traits active on boards with the item, and the same build finder with the item
+  already held, over every champion. **Trait pages:** the champions and other traits on boards with the trait active.
+  Sets frozen before these were recorded show only what their archive has.
 - **Patch history and trends:** each patch's tier list stats, comps and raw counters are saved permanently, even after
   its boards are pruned. Detail pages chart average placement and play rate per patch; Patch Changes and trend badges
   compare with the previous patch at the same rank floor, since early patches of a set are often shown at a lower floor.

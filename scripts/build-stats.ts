@@ -247,7 +247,7 @@ async function writeDetails(store: StatsStore, read: ReadBoards, data: SetData, 
   for (const comp of detected) {
     for (const unit of comp.units) byChampion.get(unit.apiName)?.comps.push(comp.id);
   }
-  const { items, traits } = database.results(championStats, detected);
+  const { items, traits } = database.results(championStats, champions.itemBuilds(), detected);
   await writeEntryFiles(join(dir, "champions"), championStats, (entry) => championStatsSchema.parse(entry));
   await writeEntryFiles(join(dir, "items"), items, (entry) => itemStatsSchema.parse(entry));
   await writeEntryFiles(join(dir, "traits"), traits, (entry) => traitStatsSchema.parse(entry));

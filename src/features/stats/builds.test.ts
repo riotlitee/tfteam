@@ -1,11 +1,11 @@
-import type { Champion, SetStats } from "@/lib/data/schema";
+import type { Champion, ItemStats, SetStats } from "@/lib/data/schema";
 import { describe, expect, it } from "vitest";
-import { bestBuild, bestHolders, nextItems, remainder, type Build } from "./builds";
+import { bestBuild, bestHolders, buildsWith, nextItems, remainder, type Build } from "./builds";
 
-const build = (items: string[], delta: number): Build => ({
+const build = (items: string[], delta: number, games = 100): Build => ({
   items,
   delta,
-  games: 100,
+  games,
   avg: 4 + delta,
   score: 4 + delta,
   top4: 0.5,
@@ -31,6 +31,28 @@ describe("builds", () => {
     expect(nextItems(builds, []).map(({ item }) => item)).toEqual(["A", "B"]);
     expect(nextItems(builds, ["A"]).map(({ item }) => item)).toEqual(["A", "B"]);
     expect(nextItems(builds, ["B", "A"]).map(({ item }) => item)).toEqual(["C"]);
+  });
+});
+
+describe("low samples", () => {
+  const builds = [build(["A"], -2, 12), build(["B"], 0.1), build(["C"], -0.1)];
+
+  it("rank after everything with enough games", () => {
+    expect(nextItems(builds, []).map(({ item }) => item)).toEqual(["C", "B", "A"]);
+  });
+
+  it("are never the best build", () => {
+    expect(bestBuild(builds, [], 1)?.items).toEqual(["C"]);
+    expect(bestBuild(builds, ["A"], 1)).toBeNull();
+  });
+});
+
+describe("buildsWith", () => {
+  it("reads the pairs of sets frozen before item builds were recorded", () => {
+    const { items, ...line } = build(["B"], -0.2);
+    const frozen: ItemStats = { apiName: "A", holders: [], pairs: [{ item: items[0]!, ...line }], comps: [] };
+    expect(buildsWith(frozen)).toEqual([{ items: ["A", "B"], ...line }]);
+    expect(nextItems(buildsWith(frozen), ["A"]).map(({ item }) => item)).toEqual(["B"]);
   });
 });
 

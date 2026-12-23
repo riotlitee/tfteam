@@ -35,6 +35,12 @@ export const adjustedAverage = ([games, placementSum]: Counter) =>
 /** Below this many games an average can swing a lot, so the UI marks the entry as a low sample. */
 export const LOW_SAMPLE_GAMES = 30;
 
+/**
+ * The fewest games for a row in a stats table. Rows from here up to `LOW_SAMPLE_GAMES` are listed greyed out, after the
+ * rest, so a rare combination shows what little is known; with fewer, an average says nothing.
+ */
+export const MIN_LISTED_GAMES = 10;
+
 export const isLowSample = (line: { games: number }) => line.games < LOW_SAMPLE_GAMES;
 
 /** Spread of single placements: every lobby has one of each place from 1 to 8. */

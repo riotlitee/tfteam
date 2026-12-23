@@ -1,13 +1,15 @@
 import type { ChampionStats, StatLine } from "../../src/lib/data/schema.ts";
 import type { Counter } from "../store/types.ts";
 import type { ResolvedBoard } from "./boards.ts";
-import { bumpAt as bump, round, statLine } from "../../src/lib/game/stat-line.ts";
+import {
+  addCounter,
+  bumpAt as bump,
+  counterFor,
+  MIN_LISTED_GAMES,
+  round,
+  statLine,
+} from "../../src/lib/game/stat-line.ts";
 import { parseTraitKey, traitKey } from "../../src/lib/game/traits.ts";
-
-/** Minimum games before a build, partner or trait is listed; larger item sets split the sample further. */
-export const MIN_CHAMPION_GAMES = { build1: 50, build2: 30, build3: 30, partner: 50, trait: 50 } as const;
-
-const BUILD_MIN = [0, MIN_CHAMPION_GAMES.build1, MIN_CHAMPION_GAMES.build2, MIN_CHAMPION_GAMES.build3];
 
 /** Every distinct sub-multiset of a sorted item list, e.g. [A, A, B] → A, B, A+A, A+B, A+A+B. */
 export function itemSubsets(items: string[]): string[][] {
@@ -48,6 +50,13 @@ export class ChampionAccumulator {
     }
   }
 
+  /** Each item subset's counter over every champion holding it, keyed by its sorted items joined with commas. */
+  itemBuilds(): Map<string, Counter> {
+    const builds = new Map<string, Counter>();
+    for (const [key, counter] of this.builds) addCounter(counterFor(builds, key.slice(key.indexOf("|") + 1)), counter);
+    return builds;
+  }
+
   results(): ChampionStats[] {
     const byUnit = new Map<string, ChampionStats>();
     for (const [unit, counter] of this.units) {
@@ -75,21 +84,21 @@ export class ChampionAccumulator {
       const [unit = "", list = ""] = key.split("|");
       const items = list.split(",");
       const stats = byUnit.get(unit);
-      if (!stats || counter[0] < BUILD_MIN[items.length]!) continue;
+      if (!stats || counter[0] < MIN_LISTED_GAMES) continue;
       const instances = this.instances.get(unit)?.[0] ?? counter[0];
       stats.builds.push({ items, ...withDelta(stats, statLine(counter, instances)) });
     }
     for (const [key, counter] of this.partners) {
       const [unit = "", other = ""] = key.split("|");
       const stats = byUnit.get(unit);
-      if (!stats || counter[0] < MIN_CHAMPION_GAMES.partner) continue;
+      if (!stats || counter[0] < MIN_LISTED_GAMES) continue;
       stats.partners.push({ unit: other, ...withDelta(stats, statLine(counter, stats.overall.games)) });
     }
     for (const [key, counter] of this.traits) {
       const [unit = "", breakpoint = ""] = key.split("|");
       const { apiName: trait, minUnits } = parseTraitKey(breakpoint);
       const stats = byUnit.get(unit);
-      if (!stats || counter[0] < MIN_CHAMPION_GAMES.trait) continue;
+      if (!stats || counter[0] < MIN_LISTED_GAMES) continue;
       stats.traits.push({
         trait,
         minUnits,

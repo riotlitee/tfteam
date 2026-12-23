@@ -6,6 +6,7 @@ import {
   counterFor,
   emptyCounter,
   LOW_SAMPLE_GAMES,
+  MIN_LISTED_GAMES,
   round,
   statLine,
 } from "@/lib/game/stat-line";
@@ -37,9 +38,6 @@ export interface ExplorerResult {
   /** For each unit filter, the items that unit holds on matching boards. */
   items: Record<string, ExplorerRow[]>;
 }
-
-/** Below this many games a breakdown row is hidden; there are too few boards to say anything. */
-const MIN_ROW_GAMES = LOW_SAMPLE_GAMES;
 
 interface Compiled {
   units: { filter: string; unit: number; minStar: number; items: number[] }[];
@@ -115,7 +113,7 @@ const boardsAtFloor = (population: number[], floor: number) =>
 export function runQuery(
   data: ExplorerData,
   filters: ExplorerFilter[],
-  minGames = MIN_ROW_GAMES,
+  minGames = MIN_LISTED_GAMES,
   floor = data.defaultRank,
 ): ExplorerResult {
   const empty: ExplorerResult = { summary: null, units: [], traits: [], items: {} };
@@ -205,7 +203,7 @@ export function runQuery(
 export function runTotalsQuery(
   totals: ExplorerTotals,
   filters: ExplorerFilter[],
-  minGames = MIN_ROW_GAMES,
+  minGames = MIN_LISTED_GAMES,
   floor = totals.defaultRank,
 ): ExplorerResult {
   let minLevel = 0;
@@ -255,7 +253,7 @@ const MIN_SHARED = 3;
 export function similarBoards(
   data: ExplorerData,
   units: string[],
-  minGames = MIN_ROW_GAMES,
+  minGames = LOW_SAMPLE_GAMES,
   floor = data.defaultRank,
 ): SimilarBoards | null {
   const index = new Map(data.units.map((name, i) => [name, i]));

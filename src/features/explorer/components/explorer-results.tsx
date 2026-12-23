@@ -1,5 +1,4 @@
-import { Plus } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { itemKindsIn, type ItemFilters, matchesItemFilters } from "@/components/game/filter-params";
 import { ItemFilterBar } from "@/components/game/filters";
 import { ChampionIcon, ItemIcon, TraitIcon } from "@/components/game/icons";
@@ -17,20 +16,6 @@ import { traitBreakpoint, traitStyle } from "@/lib/game/traits";
 const BASELINE = "the average of the boards matching your filters";
 const PLAY_BASELINE = "the boards matching your filters";
 const LIMIT = 20;
-
-function AddButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex w-full min-w-0 items-center gap-2 text-left"
-      aria-label={label}
-    >
-      <Plus className="size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
-      {children}
-    </button>
-  );
-}
 
 type UnitFilter = Extract<ExplorerFilter, { type: "unit" }>;
 
@@ -99,11 +84,19 @@ function UnitItems({ units, result, onRequire }: UnitItemsProps) {
           .map(({ row, item }) => ({
             key: row.key,
             line: row.line,
+            pick: {
+              label: `Require ${item.name}`,
+              onPick: () => {
+                onRequire(active.index, row.key);
+                // As in the tables' own search: it found this item, and would hide the ones that go with it.
+                setFilters({ ...filters, q: undefined });
+              },
+            },
             label: (
-              <AddButton label={`Require ${item.name}`} onClick={() => onRequire(active.index, row.key)}>
+              <>
                 <ItemIcon item={item} className="size-7" decorative />
                 <span className="truncate">{item.name}</span>
-              </AddButton>
+              </>
             ),
           }))}
       />
@@ -154,12 +147,13 @@ export function ExplorerResults({ result, filters, onChange, trend }: ExplorerRe
         key: row.key,
         name: champion.name,
         line: row.line,
+        pick: { label: `Filter by ${champion.name}`, onPick: () => add({ type: "unit", unit: row.key }) },
         label: (
-          <AddButton label={`Filter by ${champion.name}`} onClick={() => add({ type: "unit", unit: row.key })}>
+          <>
             <ChampionIcon champion={champion} className="size-7" decorative />
             <span className="truncate">{champion.name}</span>
             <TrendBadge delta={trends.unit(row.key)} patch={trend?.patch} />
-          </AddButton>
+          </>
         ),
       },
     ];
@@ -174,17 +168,18 @@ export function ExplorerResults({ result, filters, onChange, trend }: ExplorerRe
         key: row.key,
         name: trait.name,
         line: row.line,
+        pick: {
+          label: `Filter by ${minUnits} ${trait.name}`,
+          onPick: () => add({ type: "trait", trait: trait.apiName, minUnits }),
+        },
         label: (
-          <AddButton
-            label={`Filter by ${minUnits} ${trait.name}`}
-            onClick={() => add({ type: "trait", trait: trait.apiName, minUnits })}
-          >
+          <>
             <TraitIcon trait={trait} style={traitStyle(breakpoint.style)} className="size-6" decorative />
             <span className="truncate">
               {minUnits} {trait.name}
             </span>
             <TrendBadge delta={trends.trait(row.key)} patch={trend?.patch} />
-          </AddButton>
+          </>
         ),
       },
     ];

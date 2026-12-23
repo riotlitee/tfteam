@@ -1,4 +1,5 @@
-import type { Champion, ChampionStats, SetStats } from "@/lib/data/schema";
+import type { Champion, ChampionStats, ItemStats, SetStats } from "@/lib/data/schema";
+import { isLowSample } from "@/lib/game/stat-line";
 
 export type Build = ChampionStats["builds"][number];
 
@@ -13,8 +14,15 @@ export function remainder(build: string[], items: string[]): string[] | null {
   return rest;
 }
 
+/** Low samples go last, so a few lucky games can't top a list. */
+const bestFirst = (a: Build, b: Build) => Number(isLowSample(a)) - Number(isLowSample(b)) || a.score - b.score;
+
+/** The builds that include an item, on any champion; sets frozen before these were recorded have only pairs. */
+export const buildsWith = ({ apiName, builds, pairs = [] }: ItemStats): Build[] =>
+  builds ?? pairs.map(({ item, ...line }) => ({ ...line, items: [apiName, item] }));
+
 /**
- * The builds that add exactly one item to `chosen` (duplicates allowed), best first by score.
+ * The builds that add exactly one item to `chosen` (duplicates allowed), best first by score, low samples last.
  * With nothing chosen this is the best single items.
  */
 export function nextItems(builds: Build[], chosen: string[]): { item: string; build: Build }[] {
@@ -24,18 +32,18 @@ export function nextItems(builds: Build[], chosen: string[]): { item: string; bu
       const rest = remainder(build.items, chosen);
       return rest?.length === 1 ? [{ item: rest[0]!, build }] : [];
     })
-    .sort((a, b) => a.build.score - b.build.score);
+    .sort((a, b) => bestFirst(a.build, b.build));
 }
 
 /**
  * The best full build that contains `chosen` (up to `size` items), or null when no build with enough
- * games has them. Builds are ranked by sample-adjusted average placement.
+ * games to trust has them. Builds are ranked by sample-adjusted average placement.
  */
 export function bestBuild(builds: Build[], chosen: string[], size: number): Build | null {
   return (
     builds
-      .filter((build) => build.items.length === size && remainder(build.items, chosen) !== null)
-      .sort((a, b) => a.score - b.score)[0] ?? null
+      .filter((build) => build.items.length === size && !isLowSample(build) && remainder(build.items, chosen) !== null)
+      .sort(bestFirst)[0] ?? null
   );
 }
 

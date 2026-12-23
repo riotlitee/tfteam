@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MissingEntry } from "@/components/game/missing-entry";
 import { ChampionCard } from "@/components/game/cards";
-import { ChampionLink, TraitLink } from "@/components/game/links";
+import { TraitLink } from "@/components/game/links";
 import { ChampionIcon } from "@/components/game/icons";
 import { COST_TEXT } from "@/components/game/styles";
 import { Section } from "@/components/layout/section";
@@ -10,6 +10,8 @@ import { TierBadge } from "@/features/comps/components/tier-badge";
 import { championGames } from "@/features/stats/format";
 import { ChampionForms } from "@/features/stats/components/champion-forms";
 import { otherForms } from "@/lib/game/forms";
+import { ExplorerButton } from "@/features/explorer/components/explorer-button";
+import { ChampionTable, TraitTable } from "@/features/stats/components/entity-tables";
 import { ItemBuilds } from "@/features/stats/components/item-builds";
 import { PlacementChart } from "@/features/stats/components/placement-chart";
 import { PatchHistoryChart } from "@/features/stats/components/patch-trend";
@@ -19,7 +21,6 @@ import { NoStats } from "@/features/stats/components/no-stats";
 import { StatsMeta } from "@/features/stats/components/stats-meta";
 import { useChampionStats, useGameData, useStats } from "@/lib/data/hooks";
 import type { Champion, ChampionStats } from "@/lib/data/schema";
-import { traitBreakpoint, traitKey, traitStyle } from "@/lib/game/traits";
 import { loadActiveSetData } from "@/lib/data/active-set";
 import { BackLink } from "@/components/layout/back-link";
 import { listedCost } from "@/lib/game/cost";
@@ -36,68 +37,11 @@ export const Route = createFileRoute("/champions_/$apiName")({
   component: ChampionPage,
 });
 
-/** What the champion's tables' play rates are a share of. */
-const gamesOf = (stats: ChampionStats, championsByApi: Map<string, Champion>) =>
-  championGames(championsByApi.get(stats.apiName)?.name);
-
-function Partners({ stats }: { stats: ChampionStats }) {
-  const { championsByApi } = useGameData();
-  return (
-    <StatTable
-      search="Search champions"
-      playBaseline={gamesOf(stats, championsByApi)}
-      rows={stats.partners.flatMap((partner) => {
-        const champion = championsByApi.get(partner.unit);
-        if (!champion) return [];
-        return [
-          {
-            key: partner.unit,
-            name: champion.name,
-            label: <ChampionLink champion={champion} />,
-            line: partner,
-          },
-        ];
-      })}
-    />
-  );
-}
-
-function Traits({ stats }: { stats: ChampionStats }) {
-  const { championsByApi, traitsByApi } = useGameData();
-  return (
-    <StatTable
-      search="Search traits"
-      playBaseline={gamesOf(stats, championsByApi)}
-      rows={stats.traits.flatMap((entry) => {
-        const found = traitBreakpoint(traitKey(entry.trait, entry.minUnits), traitsByApi);
-        if (!found) return [];
-        const { trait, breakpoint } = found;
-        return [
-          {
-            key: traitKey(entry.trait, entry.minUnits),
-            name: trait.name,
-            label: (
-              <TraitLink
-                trait={trait}
-                style={traitStyle(breakpoint.style)}
-                count={entry.minUnits}
-                label={`${entry.minUnits} ${trait.name}`}
-              />
-            ),
-            line: entry,
-          },
-        ];
-      })}
-    />
-  );
-}
-
-function StarLevels({ stats }: { stats: ChampionStats }) {
-  const { championsByApi } = useGameData();
+function StarLevels({ stats, playBaseline }: { stats: ChampionStats; playBaseline: string }) {
   return (
     <StatTable
       showDelta={false}
-      playBaseline={gamesOf(stats, championsByApi)}
+      playBaseline={playBaseline}
       rows={Object.entries(stats.stars).map(([star, line]) => ({
         key: star,
         label: <span className="text-trait-gold">{"★".repeat(Number(star))}</span>,
@@ -152,6 +96,7 @@ function ChampionPage() {
 
   if (!champion) return <MissingEntry kind="champion" apiName={apiName} />;
   const places = setStats?.units[champion.apiName]?.places;
+  const playBaseline = championGames(champion.name);
 
   return (
     <div className="space-y-6">
@@ -164,7 +109,17 @@ function ChampionPage() {
           {stats ? (
             <>
               <Section title="Item builds">
-                <ItemBuilds stats={stats} />
+                <ItemBuilds
+                  builds={stats.builds}
+                  playBaseline={playBaseline}
+                  action={(chosen) => (
+                    <ExplorerButton
+                      size="sm"
+                      filters={[{ type: "unit", unit: champion.apiName, items: chosen.length ? chosen : undefined }]}
+                      title="Narrow these builds by star level, traits, other champions or player level"
+                    />
+                  )}
+                />
               </Section>
               {stats.comps.length > 0 && (
                 <Section title="Comps">
@@ -173,10 +128,10 @@ function ChampionPage() {
               )}
               <div className="grid gap-6 xl:grid-cols-2">
                 <Section title="Best partners">
-                  <Partners stats={stats} />
+                  <ChampionTable entries={stats.partners} playBaseline={playBaseline} />
                 </Section>
                 <Section title="Traits">
-                  <Traits stats={stats} />
+                  <TraitTable entries={stats.traits} playBaseline={playBaseline} />
                 </Section>
               </div>
             </>
@@ -190,7 +145,7 @@ function ChampionPage() {
           </Section>
           {stats && (
             <Section title="Star levels">
-              <StarLevels stats={stats} />
+              <StarLevels stats={stats} playBaseline={playBaseline} />
             </Section>
           )}
           <FormsSection champion={champion} />
