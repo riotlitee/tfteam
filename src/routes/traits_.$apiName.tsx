@@ -78,7 +78,7 @@ function Members({ trait }: { trait: Trait }) {
   const emblem = items.find((item) => item.trait === trait.apiName);
   if (members.length === 0 && !emblem) return null;
   return (
-    <Section title="Champions">
+    <Section title="Members">
       <ul className="space-y-1.5">
         {members.map((champion) => (
           <li key={champion.apiName} className="flex items-center justify-between gap-2 text-sm">
@@ -147,7 +147,7 @@ function TraitPage() {
           {stats ? (
             <>
               <div className={cn("grid gap-6", stats.traits && "xl:grid-cols-2")}>
-                <Section title="Best champions">
+                <Section title="Champions">
                   <ChampionTable entries={stats.units} {...BASELINES} />
                 </Section>
                 {stats.traits && (

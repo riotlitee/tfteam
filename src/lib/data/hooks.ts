@@ -142,13 +142,13 @@ export function useChampionStats(apiName: string) {
   return useSuspenseQuery(championStatsQuery(patch, set, apiName)).data;
 }
 
-/** An item's best holders, pairings and comps; null when not published (or on PBE). */
+/** An item's holders, builds, traits and comps; null when not published (or on PBE). */
 export function useItemStats(apiName: string) {
   const { patch, set } = useActiveSet();
   return useSuspenseQuery(itemStatsQuery(patch, set, apiName)).data;
 }
 
-/** A trait's best units and comps; null when not published (or on PBE). */
+/** A trait's champions, other traits and comps; null when not published (or on PBE). */
 export function useTraitStats(apiName: string) {
   const { patch, set } = useActiveSet();
   return useSuspenseQuery(traitStatsQuery(patch, set, apiName)).data;

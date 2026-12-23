@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { itemKindsIn, type ItemFilters, matchesItemFilters } from "@/components/game/filter-params";
 import { ItemFilterBar } from "@/components/game/filters";
-import { ChampionIcon, ItemIcon, TraitIcon } from "@/components/game/icons";
+import { ChampionIcon } from "@/components/game/icons";
+import { ChampionLabel, ItemLabel, TraitLabel } from "@/components/game/labels";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { StatTable } from "@/features/stats/components/stat-table";
@@ -11,6 +12,7 @@ import { AvgPlacement } from "@/features/stats/components/stat-summary";
 import { useGameData } from "@/lib/data/hooks";
 import type { PatchTrend } from "@/lib/data/schema";
 import type { ExplorerFilter, ExplorerResult, ExplorerRow } from "@/lib/explorer/engine";
+import { addFilter } from "@/lib/explorer/filters";
 import { traitBreakpoint, traitStyle } from "@/lib/game/traits";
 
 const BASELINE = "the average of the boards matching your filters";
@@ -92,12 +94,7 @@ function UnitItems({ units, result, onRequire }: UnitItemsProps) {
                 setFilters({ ...filters, q: undefined });
               },
             },
-            label: (
-              <>
-                <ItemIcon item={item} className="size-7" decorative />
-                <span className="truncate">{item.name}</span>
-              </>
-            ),
+            label: <ItemLabel item={item} />,
           }))}
       />
     </div>
@@ -136,7 +133,7 @@ export function ExplorerResults({ result, filters, onChange, trend }: ExplorerRe
   const unitFilters = filters.flatMap((filter, index) => (filter.type === "unit" ? [{ filter, index }] : []));
   // Removing the last champion filter removes the Items tab, so fall back to Champions.
   const shownTab = tab === "items" && unitFilters.length === 0 ? "units" : tab;
-  const add = (filter: ExplorerFilter) => onChange([...filters, filter]);
+  const add = (filter: ExplorerFilter) => onChange(addFilter(filters, filter));
   const trends = trendsFor(filters, trend);
 
   const unitRows = result.units.flatMap((row: ExplorerRow) => {
@@ -150,8 +147,7 @@ export function ExplorerResults({ result, filters, onChange, trend }: ExplorerRe
         pick: { label: `Filter by ${champion.name}`, onPick: () => add({ type: "unit", unit: row.key }) },
         label: (
           <>
-            <ChampionIcon champion={champion} className="size-7" decorative />
-            <span className="truncate">{champion.name}</span>
+            <ChampionLabel champion={champion} />
             <TrendBadge delta={trends.unit(row.key)} patch={trend?.patch} />
           </>
         ),
@@ -163,6 +159,11 @@ export function ExplorerResults({ result, filters, onChange, trend }: ExplorerRe
     if (!found) return [];
     const { trait, breakpoint } = found;
     const { minUnits } = breakpoint;
+    // Like filtered champions, a trait's breakpoints that its filter already covers can't narrow the boards further.
+    if (
+      filters.some((filter) => filter.type === "trait" && filter.trait === trait.apiName && minUnits <= filter.minUnits)
+    )
+      return [];
     return [
       {
         key: row.key,
@@ -174,10 +175,7 @@ export function ExplorerResults({ result, filters, onChange, trend }: ExplorerRe
         },
         label: (
           <>
-            <TraitIcon trait={trait} style={traitStyle(breakpoint.style)} className="size-6" decorative />
-            <span className="truncate">
-              {minUnits} {trait.name}
-            </span>
+            <TraitLabel trait={trait} style={traitStyle(breakpoint.style)} count={minUnits} />
             <TrendBadge delta={trends.trait(row.key)} patch={trend?.patch} />
           </>
         ),

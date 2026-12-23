@@ -109,7 +109,7 @@ function ExplorerPage() {
                   <Loader2 className="size-3 animate-spin" /> Loading the boards{subject && ` with ${subject}`}…
                 </>
               ) : (
-                `Results include every ranked board${subject ? ` with ${subject}` : ""}.`
+                `${filters.length ? "Filtered from" : "Showing"} every ranked board${subject ? ` with ${subject}` : ""}.`
               )}
             </p>
           </div>
