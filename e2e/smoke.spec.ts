@@ -244,3 +244,15 @@ test("the build finder shows what goes with a searched item, and its hover card 
   // The mocked 404s are logged by the browser; nothing else should be.
   expect(errors.filter((error) => !error.includes("404"))).toEqual([]);
 });
+
+test("the live set's entries have their own page and link preview", async ({ page, request }) => {
+  const manifest = await (await request.get("data/manifest.json")).json();
+  const set = await (await request.get(`data/latest/set${manifest.patches.latest.sets[0]}.json`)).json();
+  const { apiName, name } = set.champions[0];
+
+  const response = await page.goto(`champions/${apiName}`);
+  expect(response?.status()).toBe(200);
+  expect(await response?.text()).toContain(`<meta property="og:title" content="${name} · TFTeam" />`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+  await expect(page).toHaveTitle(`${name} · TFTeam`);
+});
