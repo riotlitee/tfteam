@@ -1,10 +1,13 @@
 /// <reference types="vitest/config" />
-import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { entryHtml, entryPages } from "./scripts/lib/entry-pages.ts";
+import type { Manifest, SetData } from "./src/lib/data/schema";
 
 /** Routes without parameters, read from the generated route tree, e.g. "/tools/tier-list". */
 async function staticRoutes(): Promise<string[]> {
@@ -17,9 +20,27 @@ async function staticRoutes(): Promise<string[]> {
 }
 
 /**
+ * Gives every champion, trait and item of the live set its own page, with its name and icon in link previews. Only the
+ * live set, so the site doesn't grow with each one; other sets' entries still open through 404.html.
+ */
+async function writeEntryPages() {
+  if (!existsSync("dist/data/manifest.json")) {
+    console.warn("No game data to make champion, trait and item pages from; run `npm run data` first.");
+    return;
+  }
+  const readJson = async <T>(path: string) => JSON.parse(await readFile(path, "utf8")) as T;
+  const { patches } = await readJson<Manifest>("dist/data/manifest.json");
+  const data = await readJson<SetData>(`dist/data/latest/set${patches.latest.sets[0]}.json`);
+  const shell = await readFile("dist/index.html", "utf8");
+  for (const kind of ["champions", "traits", "items"]) await mkdir(`dist/${kind}`, { recursive: true });
+  // `X.html` answers `/X` directly, where `X/index.html` would redirect to `/X/` first.
+  await Promise.all(entryPages(data).map((page) => writeFile(`dist/${page.path}.html`, entryHtml(shell, page))));
+}
+
+/**
  * GitHub Pages has no SPA rewrites. A copy of the app shell at each static route answers those URLs with a 200,
  * which link-preview crawlers need for shared links like `/builder?team=…`; 404.html catches the rest (routes
- * with parameters) so they still resolve client-side.
+ * with parameters, but see `writeEntryPages`) so they still resolve client-side.
  */
 const spaFallback = (): Plugin => ({
   name: "spa-fallback",
@@ -30,6 +51,7 @@ const spaFallback = (): Plugin => ({
       await mkdir(`dist${route}`, { recursive: true });
       await copyFile("dist/index.html", `dist${route}/index.html`);
     }
+    await writeEntryPages();
   },
 });
 

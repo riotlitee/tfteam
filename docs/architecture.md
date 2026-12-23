@@ -26,6 +26,10 @@ See [Game data](game-data.md).
 
 See [Match stats](match-stats.md) and [Deployment](deployment.md).
 
+**Page files**, on every build: `vite.config.ts` writes a copy of the app shell for each fixed page, and for each champion,
+trait and item of the live set, with its name and icon for link previews. Other URLs (older sets' entries, comps) open
+through `404.html`, which works the same for visitors but gets no preview of its own.
+
 **In the browser**, the site loads only the selected set's game data and stats. The Explorer runs its queries in a
 Web Worker over files it downloads on demand.
 
