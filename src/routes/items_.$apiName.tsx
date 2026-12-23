@@ -110,8 +110,16 @@ function ItemPage() {
         <div className="space-y-6">
           {stats ? (
             <>
+              <Section title="Built with">
+                <ItemBuilds
+                  builds={buildsWith(stats)}
+                  item={item.apiName}
+                  deltaBaseline="this item's average placement"
+                  playBaseline="champions holding this item"
+                />
+              </Section>
               <div className={cn("grid gap-6", stats.traits && "xl:grid-cols-2")}>
-                <Section title="Best holders">
+                <Section title="Holders">
                   <ChampionTable entries={stats.holders} playBaseline="each champion's games" />
                 </Section>
                 {stats.traits && (
@@ -124,14 +132,6 @@ function ItemPage() {
                   </Section>
                 )}
               </div>
-              <Section title="Built with">
-                <ItemBuilds
-                  builds={buildsWith(stats)}
-                  item={item.apiName}
-                  deltaBaseline="this item's average placement"
-                  playBaseline="champions holding this item"
-                />
-              </Section>
               {stats.comps.length > 0 && (
                 <Section title="Comps">
                   <AutoCompList ids={stats.comps} />

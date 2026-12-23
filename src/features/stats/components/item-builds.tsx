@@ -1,10 +1,9 @@
 import { X } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { ItemCard } from "@/components/game/cards";
-import { GameHoverCard } from "@/components/game/game-hover-card";
 import { ItemIcon } from "@/components/game/icons";
 import { matchesItemFilters, itemKindsIn, type ItemFilters } from "@/components/game/filter-params";
 import { ItemFilterBar } from "@/components/game/filters";
+import { ItemLabel } from "@/components/game/labels";
 import { ItemLink } from "@/components/game/links";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGameData } from "@/lib/data/hooks";
@@ -54,17 +53,7 @@ function BuildFinder({ builds, fixed, chosen, onChange, shown, deltaBaseline, pl
       {
         key: apiName,
         pick: { label: `Add ${item.name}`, onPick: () => onChange([...chosen, apiName]) },
-        label: (
-          <>
-            {/* The row is the button, so its icon isn't focusable itself. */}
-            <GameHoverCard content={<ItemCard item={item} />}>
-              <span className="flex">
-                <ItemIcon item={item} className="size-7" decorative />
-              </span>
-            </GameHoverCard>
-            <span className="truncate">{item.name}</span>
-          </>
-        ),
+        label: <ItemLabel item={item} />,
         line: build,
       },
     ];

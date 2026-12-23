@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useGameData } from "@/lib/data/hooks";
 import type { ExplorerFilter } from "@/lib/explorer/engine";
 import { BOARD_ITEM_KINDS } from "@/lib/explorer/files";
+import { addFilter } from "@/lib/explorer/filters";
 import { breakpointOf, traitStyle } from "@/lib/game/traits";
 import { PickerDialog } from "@/components/game/picker-dialog";
 
@@ -14,6 +15,14 @@ type Picker = { kind: "champion" } | { kind: "trait" } | { kind: "item"; index: 
 const ANY = "any";
 const LEVELS = [7, 8, 9, 10];
 const MAX_ITEMS = 3;
+
+function RemoveButton({ name, onClick }: { name: string; onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="icon" className="size-7" onClick={onClick} aria-label={`Remove ${name}`}>
+      <X />
+    </Button>
+  );
+}
 
 interface FilterBarProps {
   filters: ExplorerFilter[];
@@ -41,6 +50,18 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
     ]);
 
   const chips = filters.filter((filter) => filter.type !== "level");
+  // The pickers leave out what's already filtered: its chip changes it.
+  const filtered = new Set(
+    filters.flatMap((filter) =>
+      filter.type === "unit"
+        ? [filter.unit]
+        : filter.type === "trait"
+          ? [filter.trait]
+          : filter.type === "item"
+            ? [filter.item]
+            : [],
+    ),
+  );
   // A filter from another set's link still narrows the boards, so it stays as a chip that can be removed.
   const missingChip = (index: number, name: string) => (
     <div
@@ -48,15 +69,7 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
       className="flex items-center gap-1.5 rounded-lg border border-destructive/40 bg-card py-1 pr-1 pl-2.5"
     >
       <span className="text-sm text-destructive">{name} isn't in this set</span>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-7"
-        onClick={() => remove(index)}
-        aria-label={`Remove ${name}`}
-      >
-        <X />
-      </Button>
+      <RemoveButton name={name} onClick={() => remove(index)} />
     </div>
   );
 
@@ -123,7 +136,7 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
                   <SelectContent>
                     <SelectItem value={ANY}>Any ★</SelectItem>
                     <SelectItem value="2">★★+</SelectItem>
-                    <SelectItem value="3">★★★</SelectItem>
+                    <SelectItem value="3">★★★+</SelectItem>
                   </SelectContent>
                 </Select>
                 {(filter.items ?? []).map((apiName, itemIndex) => {
@@ -160,15 +173,7 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
                     <Plus />
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  onClick={() => remove(index)}
-                  aria-label="Remove"
-                >
-                  <X />
-                </Button>
+                <RemoveButton name={champion.name} onClick={() => remove(index)} />
               </div>
             );
           }
@@ -200,15 +205,7 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  onClick={() => remove(index)}
-                  aria-label="Remove"
-                >
-                  <X />
-                </Button>
+                <RemoveButton name={trait.name} onClick={() => remove(index)} />
               </div>
             );
           }
@@ -220,15 +217,7 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
                 <ItemIcon item={item} className="size-7" decorative />
                 <span className="text-sm font-medium">{item.name}</span>
                 <span className="text-xs text-muted-foreground">on any champion</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  onClick={() => remove(index)}
-                  aria-label="Remove"
-                >
-                  <X />
-                </Button>
+                <RemoveButton name={item.name} onClick={() => remove(index)} />
               </div>
             );
           }
@@ -240,27 +229,34 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
         open={picker?.kind === "champion"}
         onOpenChange={(open) => !open && setPicker(null)}
         title="Add a champion"
-        options={champions.map((champion) => ({
-          key: champion.apiName,
-          label: champion.name,
-          icon: <ChampionIcon champion={champion} className="size-12" />,
-        }))}
-        onPick={(unit) => onChange([...filters, { type: "unit", unit }])}
+        options={champions
+          .filter((champion) => !filtered.has(champion.apiName))
+          .map((champion) => ({
+            key: champion.apiName,
+            label: champion.name,
+            icon: <ChampionIcon champion={champion} className="size-12" />,
+          }))}
+        onPick={(unit) => onChange(addFilter(filters, { type: "unit", unit }))}
       />
       <PickerDialog
         open={picker?.kind === "trait"}
         onOpenChange={(open) => !open && setPicker(null)}
         title="Add a trait"
-        options={traits.map((trait) => ({
-          key: trait.apiName,
-          label: trait.name,
-          icon: <TraitIcon trait={trait} style={traitStyle(trait.breakpoints[0]?.style ?? 1)} className="size-10" />,
-        }))}
+        options={traits
+          .filter((trait) => !filtered.has(trait.apiName))
+          .map((trait) => ({
+            key: trait.apiName,
+            label: trait.name,
+            icon: <TraitIcon trait={trait} style={traitStyle(trait.breakpoints[0]?.style ?? 1)} className="size-10" />,
+          }))}
         onPick={(trait) =>
-          onChange([
-            ...filters,
-            { type: "trait", trait, minUnits: traitsByApi.get(trait)?.breakpoints[0]?.minUnits ?? 1 },
-          ])
+          onChange(
+            addFilter(filters, {
+              type: "trait",
+              trait,
+              minUnits: traitsByApi.get(trait)?.breakpoints[0]?.minUnits ?? 1,
+            }),
+          )
         }
       />
       <PickerDialog
@@ -280,11 +276,11 @@ export function FilterBar({ filters, onChange, boardItems }: FilterBarProps) {
         open={picker?.kind === "boardItem"}
         onOpenChange={(open) => !open && setPicker(null)}
         title="Add an item on any champion"
-        description="Emblems, artifacts and radiants. For a completed item, add the champion holding it and pick the item there."
+        description="Emblems, artifacts, radiants and set items. For a completed item, add the champion holding it and pick the item there."
         options={items
-          .filter((item) => BOARD_ITEM_KINDS.includes(item.kind))
+          .filter((item) => BOARD_ITEM_KINDS.includes(item.kind) && !filtered.has(item.apiName))
           .map((item) => ({ key: item.apiName, label: item.name, icon: <ItemIcon item={item} className="size-10" /> }))}
-        onPick={(item) => onChange([...filters, { type: "item", item }])}
+        onPick={(item) => onChange(addFilter(filters, { type: "item", item }))}
       />
     </div>
   );

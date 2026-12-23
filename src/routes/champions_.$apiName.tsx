@@ -41,6 +41,7 @@ function StarLevels({ stats, playBaseline }: { stats: ChampionStats; playBaselin
   return (
     <StatTable
       showDelta={false}
+      keepOrder
       playBaseline={playBaseline}
       rows={Object.entries(stats.stars).map(([star, line]) => ({
         key: star,
@@ -121,19 +122,19 @@ function ChampionPage() {
                   )}
                 />
               </Section>
-              {stats.comps.length > 0 && (
-                <Section title="Comps">
-                  <AutoCompList ids={stats.comps} />
-                </Section>
-              )}
               <div className="grid gap-6 xl:grid-cols-2">
-                <Section title="Best partners">
+                <Section title="Partners">
                   <ChampionTable entries={stats.partners} playBaseline={playBaseline} />
                 </Section>
                 <Section title="Traits">
                   <TraitTable entries={stats.traits} playBaseline={playBaseline} />
                 </Section>
               </div>
+              {stats.comps.length > 0 && (
+                <Section title="Comps">
+                  <AutoCompList ids={stats.comps} />
+                </Section>
+              )}
             </>
           ) : (
             <NoStats subject={champion.name} />

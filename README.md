@@ -16,7 +16,7 @@ and look up every champion, trait, item and augment.
   and import or export in-game Team Planner codes.
 - **Tier lists**: comps detected from ranked games plus hand-written guides, and champion, item and trait tier lists
   ranked by average placement. Switch rank floor, region or patch, including an early look at a brand-new patch.
-- **Stats pages**: every champion, item and trait has a page with builds, best holders and partners, placements, and
+- **Stats pages**: every champion, item and trait has a page with builds, holders and partners, placements, and
   how its placement and play rate moved patch to patch.
 - **Patch Changes**: what got better, worse, more or less played, new or gone since the last patch.
 - **Tools**: an Explorer to query every ranked board in the browser, Compare, Roll Odds, a Component Planner and a Tier

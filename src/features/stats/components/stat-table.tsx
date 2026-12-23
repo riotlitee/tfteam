@@ -72,7 +72,7 @@ interface StatTableProps {
   search?: string;
 }
 
-/** Sortable table of stat lines; best first by delta (or average placement without deltas), low samples greyed out last. */
+/** Sortable table of stat lines; most played first until another column is picked, low samples greyed out last. */
 export function StatTable({
   rows,
   showDelta = true,
@@ -83,7 +83,7 @@ export function StatTable({
   keepOrder = false,
   search,
 }: StatTableProps) {
-  const [sort, setSort] = useState<SortKey | null>(keepOrder ? null : showDelta ? "delta" : "avg");
+  const [sort, setSort] = useState<SortKey | null>(keepOrder ? null : "games");
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const columns = COLUMNS.filter(
@@ -99,7 +99,8 @@ export function StatTable({
   const visible = expanded || (searchable && query) ? sorted : sorted.slice(0, limit);
 
   return (
-    // Narrow tables (phones, half-width cards, side panels) drop the Top 4 column to leave room for names.
+    // Narrow tables (phones, half-width cards, side panels) drop the Top 4 column to leave room for names, and the
+    // narrowest also Play, which follows Games.
     <div className="@container space-y-2">
       {searchable && <SearchInput value={query} onChange={setQuery} placeholder={search} className="max-w-xs" />}
       <table className="w-full text-sm">
@@ -116,6 +117,7 @@ export function StatTable({
                 className={cn(
                   "w-12 py-1.5 pl-2 text-right font-medium sm:w-16",
                   column.key === "top4" && "@max-md:hidden",
+                  column.key === "play" && "@max-sm:hidden",
                 )}
                 title={
                   column.key === "delta"
@@ -179,7 +181,9 @@ export function StatTable({
                 {percent(row.line.top4)}
               </td>
               {playBaseline !== undefined && (
-                <td className="py-1.5 pl-2 text-right text-muted-foreground tabular-nums">{share(row.line.play)}</td>
+                <td className="py-1.5 pl-2 text-right text-muted-foreground tabular-nums @max-sm:hidden">
+                  {share(row.line.play)}
+                </td>
               )}
               <td className="py-1.5 pl-2 text-right text-muted-foreground tabular-nums">{count(row.line.games)}</td>
             </tr>

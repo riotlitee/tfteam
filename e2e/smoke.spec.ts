@@ -228,6 +228,7 @@ test("the build finder shows what goes with a searched item, and its hover card 
   await chooseSet(page, GUIDE_SET);
   await page.goto(`champions/${CHAMPION}`);
 
+  await expect(page.getByRole("columnheader", { name: "Games" })).toHaveAttribute("aria-sort", "descending");
   const search = page.getByRole("searchbox", { name: "Search items" });
   await search.fill("jeweled");
   const gauntlet = page.getByRole("button", { name: "Add Jeweled Gauntlet" });
