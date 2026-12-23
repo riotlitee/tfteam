@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { SearchInput } from "@/components/layout/search-input";
 import { type ReactNode, useState } from "react";
 import type { StatLine } from "@/lib/data/schema";
@@ -14,6 +14,8 @@ export interface StatRow {
   line: StatLine & { delta?: number };
   /** What the table's search matches, e.g. the champion's name. */
   name?: string;
+  /** Makes the row's label a button that adds it, e.g. to a build or the Explorer's filters. */
+  pick?: { label: string; onPick: () => void };
 }
 
 type SortKey = "delta" | "avg" | "top4" | "play" | "games";
@@ -39,10 +41,14 @@ function sortRows(rows: StatRow[], sort: SortKey) {
   );
 }
 
-function DeltaValue({ delta }: { delta: number }) {
+/** Left uncolored on low samples, like `AvgPlacement`. */
+function DeltaValue({ delta, low }: { delta: number; low: boolean }) {
   return (
     <span
-      className={cn("font-semibold tabular-nums", delta < -0.05 ? "text-cost-2" : delta > 0.05 && "text-destructive")}
+      className={cn(
+        "font-semibold tabular-nums",
+        low ? "text-muted-foreground" : delta < -0.05 ? "text-cost-2" : delta > 0.05 && "text-destructive",
+      )}
     >
       {delta > 0 ? "+" : ""}
       {delta.toFixed(2)}
@@ -66,7 +72,7 @@ interface StatTableProps {
   search?: string;
 }
 
-/** Sortable table of stat lines; best first by delta (or average placement without deltas), low samples last. */
+/** Sortable table of stat lines; best first by delta (or average placement without deltas), low samples greyed out last. */
 export function StatTable({
   rows,
   showDelta = true,
@@ -143,11 +149,27 @@ export function StatTable({
               title={isLowSample(row.line) ? LOW_SAMPLE_HINT : undefined}
             >
               <th scope="row" className="max-w-0 py-1.5 pr-2 text-left font-normal">
-                {row.label}
+                {row.pick ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      row.pick?.onPick();
+                      // The search found what was picked; kept, it would hide everything that goes with it.
+                      setQuery("");
+                    }}
+                    className="group flex w-full min-w-0 items-center gap-2 text-left"
+                    aria-label={row.pick.label}
+                  >
+                    <Plus className="size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                    {row.label}
+                  </button>
+                ) : (
+                  row.label
+                )}
               </th>
               {showDelta && (
                 <td className="py-1.5 pl-2 text-right">
-                  {row.line.delta !== undefined && <DeltaValue delta={row.line.delta} />}
+                  {row.line.delta !== undefined && <DeltaValue delta={row.line.delta} low={isLowSample(row.line)} />}
                 </td>
               )}
               <td className="py-1.5 pl-2 text-right">

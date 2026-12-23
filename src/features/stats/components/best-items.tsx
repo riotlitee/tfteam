@@ -3,6 +3,7 @@ import { GameHoverCard } from "@/components/game/game-hover-card";
 import { ItemIcon } from "@/components/game/icons";
 import { useChampionStats, useGameData, useStats } from "@/lib/data/hooks";
 import { Button } from "@/components/ui/button";
+import { isLowSample } from "@/lib/game/stat-line";
 import { bestBuild, nextItems, remainder } from "../builds";
 import { championGames, count, percent, placement } from "../format";
 import { AvgPlacement, StatSummary } from "./stat-summary";
@@ -30,6 +31,7 @@ export function BestItems({ champion, equipped, onPick, onPickBuild }: BestItems
   const held = equipped.filter((apiName) => itemsByApi.get(apiName)?.kind !== "component");
   const lines = championStats
     ? nextItems(championStats.builds, held)
+        .filter(({ build }) => !isLowSample(build))
         .slice(0, SUGGESTIONS)
         .map(({ item, build }) => ({ ...build, item }))
     : held.length === 0

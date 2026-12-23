@@ -200,3 +200,46 @@ test("site search opens a page", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/traits/);
 });
+
+test("the build finder shows what goes with a searched item, and its hover card closes", async ({ page }) => {
+  const errors = watchErrors(page);
+  const [CHAMPION, FIRST, SECOND] = ["DA_18_Ahri", "TFT_Item_JeweledGauntlet", "TFT_Item_BlueBuff"];
+  const line = (games: number, avg: number) => ({ games, avg, score: avg, top4: 0.5, win: 0.1, play: 0.1, delta: 0 });
+  // CI has no match stats, so the page gets made-up ones.
+  await page.route("**/data/stats/**", (route) =>
+    route.request().url().endsWith(`/champions/${CHAMPION}.json`)
+      ? route.fulfill({
+          json: {
+            apiName: CHAMPION,
+            overall: line(1000, 4.5),
+            stars: {},
+            builds: [
+              { items: [FIRST], ...line(500, 4.2) },
+              { items: [SECOND], ...line(400, 4.3) },
+              { items: [SECOND, FIRST], ...line(12, 4) },
+            ],
+            partners: [],
+            traits: [],
+            comps: [],
+          },
+        })
+      : route.fulfill({ status: 404 }),
+  );
+  await chooseSet(page, GUIDE_SET);
+  await page.goto(`champions/${CHAMPION}`);
+
+  const search = page.getByRole("searchbox", { name: "Search items" });
+  await search.fill("jeweled");
+  const gauntlet = page.getByRole("button", { name: "Add Jeweled Gauntlet" });
+  await gauntlet.locator("img").hover();
+  await expect(page.getByRole("tooltip")).toContainText("Jeweled Gauntlet");
+  await gauntlet.click();
+
+  await expect(page.getByRole("button", { name: "Remove Jeweled Gauntlet" })).toBeVisible();
+  await expect(page.getByRole("tooltip").filter({ hasText: "Jeweled Gauntlet" })).toHaveCount(0);
+  await expect(search).toHaveValue("");
+  // Listed though its 12 games are a low sample.
+  await expect(page.getByRole("row", { name: /Blue Buff/ })).toHaveAttribute("title", /Fewer than 30 games/);
+  // The mocked 404s are logged by the browser; nothing else should be.
+  expect(errors.filter((error) => !error.includes("404"))).toEqual([]);
+});

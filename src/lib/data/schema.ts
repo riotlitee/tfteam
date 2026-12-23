@@ -259,8 +259,18 @@ export const itemStatsSchema = z.object({
   apiName: z.string(),
   /** Champions holding the item; delta is against each champion's own average placement. */
   holders: z.array(deltaStatSchema.extend({ unit: z.string() })),
-  /** Items built on the same unit; delta is against this item's average placement. */
-  pairs: z.array(deltaStatSchema.extend({ item: z.string() })),
+  /**
+   * Item subsets (2–3 items, sorted, duplicates allowed) that include this item, on any champion, counted like a
+   * champion's `builds`; delta is against this item's average placement. Absent on sets frozen before it was recorded.
+   */
+  builds: z.array(deltaStatSchema.extend({ items: z.array(z.string()) })).optional(),
+  /** What sets frozen before `builds` have instead: items built on the same unit. */
+  pairs: z.array(deltaStatSchema.extend({ item: z.string() })).optional(),
+  /**
+   * Active trait breakpoints on boards with this item; delta is against those boards' average placement. Absent on sets
+   * frozen before it was recorded.
+   */
+  traits: z.array(deltaStatSchema.extend({ trait: z.string(), minUnits: z.number().int() })).optional(),
   /** IDs of detected comps whose core board builds this item. */
   comps: z.array(z.string()),
 });
@@ -270,6 +280,8 @@ export const traitStatsSchema = z.object({
   apiName: z.string(),
   /** Units on boards with the trait active; delta is against those boards' average placement. */
   units: z.array(deltaStatSchema.extend({ unit: z.string() })),
+  /** Other traits' active breakpoints on those boards, compared the same way. Absent on sets frozen before it was recorded. */
+  traits: z.array(deltaStatSchema.extend({ trait: z.string(), minUnits: z.number().int() })).optional(),
   /** IDs of detected comps that run the trait. */
   comps: z.array(z.string()),
 });

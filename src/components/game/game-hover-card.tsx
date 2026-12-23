@@ -34,7 +34,9 @@ const show = (target: HoverCardTarget) => {
 const scheduleShow = (target: HoverCardTarget) => {
   clearTimeout(openTimer);
   clearTimeout(closeTimer);
-  openTimer = setTimeout(() => show(target), OPEN_DELAY);
+  openTimer = setTimeout(() => {
+    if (target.element.isConnected) show(target);
+  }, OPEN_DELAY);
 };
 const scheduleHide = () => {
   clearTimeout(openTimer);
@@ -116,10 +118,16 @@ export function GameHoverCardHost() {
       event.stopPropagation();
       close();
     };
+    // An icon removed from the page (picked out of a list, filtered away) never reports the pointer leaving it.
+    const removed = new MutationObserver(() => {
+      if (!target.element.isConnected) close();
+    });
+    removed.observe(document.body, { childList: true, subtree: true });
     addEventListener("scroll", close, { capture: true, passive: true });
     addEventListener("resize", close);
     addEventListener("keydown", closeOnEscape, { capture: true });
     return () => {
+      removed.disconnect();
       removeEventListener("scroll", close, { capture: true });
       removeEventListener("resize", close);
       removeEventListener("keydown", closeOnEscape, { capture: true });

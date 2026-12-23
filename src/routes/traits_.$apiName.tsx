@@ -10,11 +10,14 @@ import { TierBadge } from "@/features/comps/components/tier-badge";
 import { PlacementChart } from "@/features/stats/components/placement-chart";
 import { PatchHistoryChart } from "@/features/stats/components/patch-trend";
 import { StatSummary } from "@/features/stats/components/stat-summary";
+import { ExplorerButton } from "@/features/explorer/components/explorer-button";
+import { ChampionTable, TraitTable } from "@/features/stats/components/entity-tables";
+import { cn } from "@/lib/utils";
 import { StatTable } from "@/features/stats/components/stat-table";
 import { NoStats } from "@/features/stats/components/no-stats";
 import { StatsMeta } from "@/features/stats/components/stats-meta";
 import { useGameData, useStats, useTraitStats } from "@/lib/data/hooks";
-import type { Trait, TraitStats } from "@/lib/data/schema";
+import type { Trait } from "@/lib/data/schema";
 import { breakpointOf, traitKey, traitStyle } from "@/lib/game/traits";
 import { loadActiveSetData } from "@/lib/data/active-set";
 import { BackLink } from "@/components/layout/back-link";
@@ -31,6 +34,12 @@ export const Route = createFileRoute("/traits_/$apiName")({
   }),
   component: TraitPage,
 });
+
+/** What the trait's tables compare with. */
+const BASELINES = {
+  deltaBaseline: "the average placement of games running this trait",
+  playBaseline: "games running this trait",
+};
 
 function Breakpoints({ trait }: { trait: Trait }) {
   const stats = useStats();
@@ -59,23 +68,6 @@ function Breakpoints({ trait }: { trait: Trait }) {
             },
           ];
         })}
-    />
-  );
-}
-
-function BestUnits({ stats }: { stats: TraitStats }) {
-  const { championsByApi } = useGameData();
-  return (
-    <StatTable
-      deltaBaseline="the average placement of games running this trait"
-      playBaseline="games running this trait"
-      search="Search champions"
-      rows={stats.units.flatMap((entry) => {
-        const champion = championsByApi.get(entry.unit);
-        return champion
-          ? [{ key: entry.unit, name: champion.name, label: <ChampionLink champion={champion} />, line: entry }]
-          : [];
-      })}
     />
   );
 }
@@ -135,6 +127,12 @@ function TraitPage() {
             </span>
           )}
         </div>
+        {busiest && (
+          <ExplorerButton
+            filters={[{ type: "trait", trait: trait.apiName, minUnits: trait.breakpoints[0]?.minUnits ?? 1 }]}
+            title="Narrow these boards by breakpoint, champions, items or player level"
+          />
+        )}
         {bestTier && <TierBadge tier={bestTier} className="size-14 text-3xl" />}
       </header>
       {setStats && <StatsMeta stats={setStats} />}
@@ -148,9 +146,16 @@ function TraitPage() {
           )}
           {stats ? (
             <>
-              <Section title="Best units">
-                <BestUnits stats={stats} />
-              </Section>
+              <div className={cn("grid gap-6", stats.traits && "xl:grid-cols-2")}>
+                <Section title="Best champions">
+                  <ChampionTable entries={stats.units} {...BASELINES} />
+                </Section>
+                {stats.traits && (
+                  <Section title="Other traits">
+                    <TraitTable entries={stats.traits} {...BASELINES} />
+                  </Section>
+                )}
+              </div>
               {stats.comps.length > 0 && (
                 <Section title="Comps">
                   <AutoCompList ids={stats.comps} />

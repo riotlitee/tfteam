@@ -8,6 +8,9 @@ what recurs and what's known.
 - **Fixing failed crawls.** When crawls fail, the Crawl workflow opens a "Crawls are failing" issue assigned to the
   maintainer: at once if Riot rejected the key, otherwise after two failures in a row. It closes the issue after
   the next successful crawl.
+- **Fixing failed deploys.** After two failed deploys in a row, the Deploy workflow opens a "Deploys are failing" issue
+  the same way, and closes it after the next successful one. The site keeps its last build meanwhile. Often new game
+  data has renamed something a guide or tier list uses, which the tests name.
 - **Replacing a rejected API key.** Crawls use a personal API key, which doesn't expire, but Riot can still reject it
   (if it's regenerated or the product's approval lapses). Crawls then fail with "Riot rejected the API key" and the
   site's stats stop updating until it's replaced: `gh secret set RIOT_API_KEY --env production`. Setting the

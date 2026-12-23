@@ -84,3 +84,69 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Opens an issue when deploys fail, and closes it once one succeeds, like the Crawl workflow's alert: the site stays up
+  # on its last build, so without this it can go stale unnoticed. Runs skipped after a failed crawl don't count.
+  alert:
+    needs: [build, deploy]
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (needs.deploy.result == 'success' || needs.build.result == 'failure' || needs.deploy.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          RESULT: ${{ needs.deploy.result }}
+        with:
+          script: |
+            const title = "Deploys are failing";
+            const repo = context.repo;
+            const run = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              ...repo,
+              state: "open",
+              creator: "github-actions[bot]",
+              per_page: 100,
+            });
+            const open = issues.find((issue) => issue.title === title && !issue.pull_request);
+
+            if (process.env.RESULT === "success") {
+              if (open) {
+                await github.rest.issues.createComment({ ...repo, issue_number: open.number, body: `Deploys are working again as of [this run](${run}).` });
+                await github.rest.issues.update({ ...repo, issue_number: open.number, state: "closed", state_reason: "completed" });
+              }
+              return;
+            }
+            // Already reported: commenting on every failure, several times a day, would only add noise.
+            if (open) return;
+
+            // One failure is often an outage that clears by the next run, so wait for a second in a row.
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              ...repo,
+              workflow_id: "deploy.yml",
+              branch: "main",
+              status: "completed",
+              per_page: 20,
+            });
+            const previous = data.workflow_runs.find(
+              (r) => r.id !== context.runId && (r.conclusion === "success" || r.conclusion === "failure"),
+            );
+            if (previous?.conclusion !== "failure") return;
+
+            await github.rest.issues.create({
+              ...repo,
+              title,
+              // A user, not repo.owner: that's an organization, which GitHub can't assign issues to.
+              assignees: ["zhenga8533"],
+              body: [
+                `The last two deploys failed; see [the latest run](${run}) for the error.`,
+                "",
+                "If the tests failed, new game data may have renamed or removed something a comp guide or tier list uses.",
+                "",
+                "Until a deploy succeeds, the site keeps its last build: no new stats, game data or merged changes. This issue closes itself after the next successful deploy.",
+              ].join("\n"),
+            });
