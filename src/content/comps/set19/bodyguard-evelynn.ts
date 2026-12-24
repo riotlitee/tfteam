@@ -4,7 +4,7 @@ export default {
   slug: "set19-bodyguard-evelynn",
   name: "Bodyguard Evelynn",
   set: 19,
-  tier: "B",
+  tier: "C",
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
@@ -57,7 +57,7 @@ export default {
     "Seraphine can also hold K/DA Emblem.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-22",
+  updatedAt: "2026-12-23",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-kda-reroll",
