@@ -50,7 +50,7 @@ export default {
     "At level 9, add Vi to the board.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-22",
+  updatedAt: "2026-12-23",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-sad-sax",

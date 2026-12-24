@@ -37,9 +37,9 @@ export default {
   ],
   early: [
     { apiName: "DA_Renekton19", hex: 22 },
-    { apiName: "DA_Ziggs19", hex: 23, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_StatikkShiv"] },
+    { apiName: "DA_Zoe19", hex: 23 },
     { apiName: "DA_Kobuko19", hex: 24 },
-    { apiName: "DA_Zoe19", hex: 25 },
+    { apiName: "DA_Ziggs19", hex: 25, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_StatikkShiv"] },
   ],
   augments: [
     "DA_MaxBuild",
@@ -55,7 +55,7 @@ export default {
     "At level 9, add Ahri and Nidalee to the board.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-22",
+  updatedAt: "2026-12-23",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-sona-max-cap",

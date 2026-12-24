@@ -45,7 +45,7 @@ export default {
       "DA_ShimmerscaleEssence",
       "DA_CommerceCore",
       "DA_TacticiansKitchen",
-      "DA_19_TrueDamageCrown",
+      "DA_GoldenGamble",
     ],
     A: [
       "DA_SwordSmith1",
@@ -197,9 +197,9 @@ export default {
       "DA_SubmitToThePit",
       "DA_WorththeWait",
       "DA_CheatCodePrismatic",
-      "DA_StarOfTheShow",
-      "DA_GoldenGamble",
       "DA_TrueDamage19_PainIntoPassion",
+      "DA_StarOfTheShow",
+      "DA_19_TrueDamageCrown",
       "DA_19_PyramidScheme",
       "DA_TraitLadder",
       "DA_PandorasItemsIII",
@@ -350,5 +350,5 @@ export default {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/augments",
   },
-  updatedAt: "2026-12-20",
+  updatedAt: "2026-12-22",
 } satisfies TierList;
