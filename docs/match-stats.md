@@ -29,12 +29,13 @@ most 50), `--state <dir>` to store locally instead of R2, and `--dry-run`.
 Match data reports no version (`TFT Unreal Version ?.?.?.?`), so each game is placed in a patch by its start time
 against a timeline read from [Riot's patch notes](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/).
 
-- **Full patches** (18.4): the article list gives each patch's publish time, always 18:00 UTC. A patch goes live
+- **Full patches** (18.4): the article list gives each patch's publish time. A patch goes live
   24 hours later.
-- **Mid-patch updates** (18.4b, 18.1d): each article's "Mid-Patch Update(s)" section lists dated updates.
+- **Mid-patch updates** (18.4b, 18.1d): each article's "Mid-Patch Update(s)" section lists dated updates. Set 19's
+  articles keep it in a block of its own rather than the article's HTML; both are read.
   - They're lettered the way Riot counts them: each update is the next letter, so 18.1's third update is 18.1d, unless
     the notes name one ("18.4 B-Patch").
-  - Only updates with a balance change (a `⇒` line) start a patch. Bug and performance fixes stay part of the patch
+  - Only updates with a balance change (a `⇒` or `→` line) start a patch. Bug and performance fixes stay part of the patch
     before, so a few days of fixes don't split off on their own.
   - The notes give only a date, so an update is taken to go out at 18:00 UTC that day.
 - **Re-reading:** each crawl re-reads every article of the current set (and at least the three newest). The stored
