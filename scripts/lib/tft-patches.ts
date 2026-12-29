@@ -287,9 +287,6 @@ export function patchReplacements(timeline: TftPatch[]): Map<string, string> {
   return replacements;
 }
 
-/** The patches `patchReplacements` finds replaced. */
-export const supersededPatches = (timeline: TftPatch[]): Set<string> => new Set(patchReplacements(timeline).keys());
-
 const familyOf = (label: string) => label.replace(/[a-z]$/, "");
 
 /**

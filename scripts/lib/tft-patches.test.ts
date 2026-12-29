@@ -10,7 +10,6 @@ import {
   nearPatchChange,
   patchAt,
   patchReplacements,
-  supersededPatches,
   switcherLabels,
   type PatchArticle,
   type TftPatch,
@@ -135,7 +134,7 @@ describe("TFT patch notes", () => {
     );
     expect(timeline.map((patch) => patch.label)).toEqual(["19.1", "19.1b"]);
     expect(patchAt(timeline, 19, Date.UTC(2026, 11, 4))).toBe("19.1b");
-    expect([...supersededPatches(timeline)]).toEqual(["19.1"]);
+    expect(patchReplacements(timeline)).toEqual(new Map([["19.1", "19.1b"]]));
   });
 
   it("starts a patch at a single balance change", () => {
@@ -238,7 +237,6 @@ describe("TFT patch notes", () => {
       { label: "18.4b", set: 18, since: day(7) },
       { label: "19.1", set: 19, since: day(7) },
     ];
-    expect([...supersededPatches(timeline)]).toEqual(["18.4"]);
     expect(patchReplacements(timeline)).toEqual(new Map([["18.4", "18.4b"]]));
     // A chain of same-day b patches resolves to the one that was live.
     const chain = [...timeline, { label: "18.4c", set: 18, since: day(7) }];

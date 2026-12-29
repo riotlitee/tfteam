@@ -43,7 +43,8 @@ against a timeline read from [Riot's patch notes](https://teamfighttactics.leagu
 - **Re-checking:** each stats build re-checks every stored game's patch against the newest timeline, so games crawled
   before a mid-patch update was announced move to it.
 - **Replaced on release day:** a patch whose b patch is dated its own release day (18.4 and 18.4b) has no time of its
-  own. Its saved stats are ignored, and boards filed under it count as the replacing patch's when pruning.
+  own. Its saved stats are ignored (unless the b patch has no data, as with 19.1b, read only after its boards were
+  pruned: Set 19's 19.1 covers all of 19.1 to 19.1d), and boards filed under it count as the replacing patch's when pruning.
 - **Uncertain hours:** games within 3 hours either side of a patch change are left out of the stats, since rollouts
   vary by region and the hour is an estimate. They stay stored. A set's first patch isn't a change.
 

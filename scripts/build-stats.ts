@@ -27,7 +27,7 @@ import { CompDetector } from "./stats/comps.ts";
 import { DatabaseAccumulator } from "./stats/database-stats.ts";
 import { confirmSetItems } from "./data/set-items.ts";
 import { compTrends, droppedComps, otherPatchStats, patchHistory, patchTrend } from "./stats/trends.ts";
-import { nearPatchChange, patchAt, supersededPatches, type TftPatch } from "./lib/tft-patches.ts";
+import { nearPatchChange, patchAt, type TftPatch } from "./lib/tft-patches.ts";
 import { FormInference } from "./stats/forms.ts";
 import { fetchCompanions, LittleLegendAccumulator } from "./stats/little-legends.ts";
 import { buildKey, restoreBuild, saveBuild } from "./stats/build-cache.ts";
@@ -571,7 +571,7 @@ async function main() {
   const chunks = await store.listBoardChunks();
   // Boards are filed under the patch the crawler knew at the time; the newest timeline decides.
   const timeline = await store.patchTimeline();
-  store.ignoredPatches = supersededPatches(timeline);
+  await store.ignoreReplacedPatches(timeline, chunks);
 
   // Stats describe live ranked games, so they're built against live-patch game data only. Frozen sets keep the game
   // data they were frozen with, and stay listed after the client drops them.
