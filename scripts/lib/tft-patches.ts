@@ -310,3 +310,19 @@ export function switcherLabels(timeline: TftPatch[], liveSet: number, pbeSet: nu
   const minor = Number(live.split(".")[1]!.replace(/[a-z]$/, ""));
   return { latest: live, pbe: pbeSet > liveSet ? `${pbeSet}.1` : `${liveSet}.${minor + 1}` };
 }
+
+/**
+ * Updates the patch switcher's labels from Riot's notes, on every run: a b patch keeps the same client version. They stay
+ * as they are when the notes can't be read.
+ */
+export async function refreshLabels(patches: Record<"latest" | "pbe", { label: string; sets: number[] }>) {
+  try {
+    const { latest, pbe } = patches;
+    const labels = switcherLabels(await fetchTftPatches(), latest.sets[0] ?? 0, pbe.sets[0] ?? 0, Date.now());
+    if (!labels) return;
+    latest.label = labels.latest;
+    pbe.label = labels.pbe;
+  } catch (error) {
+    console.warn("Couldn't read Riot's patch notes; keeping the current patch labels.", error);
+  }
+}

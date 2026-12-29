@@ -13,7 +13,7 @@ import { setOfApiName } from "../src/lib/game/api-names.ts";
 import { fetchMapData, fetchTeamPlanner, fetchTftData, fetchVersion, patchLabel } from "./data/cdragon.ts";
 import { dataDragonImage, fetchDataDragon } from "./data/ddragon.ts";
 import { buildShop } from "./data/shop.ts";
-import { fetchTftPatches, switcherLabels } from "./lib/tft-patches.ts";
+import { refreshLabels } from "./lib/tft-patches.ts";
 import { augmentKey, buildSet, mainlineSets, NEW_FORMAT_FROM } from "./data/transform.ts";
 
 const OUT_DIR = join(import.meta.dirname, "..", "public", "data");
@@ -121,18 +121,7 @@ async function main() {
     patches[patch] = { version, label: version, sets: await buildPatch(patch, version) };
   }
 
-  // A b patch keeps the same client version, so labels are refreshed on every run.
-  try {
-    const labels = switcherLabels(
-      await fetchTftPatches(),
-      patches.latest.sets[0] ?? 0,
-      patches.pbe.sets[0] ?? 0,
-      Date.now(),
-    );
-    if (labels) for (const patch of PATCHES) patches[patch].label = labels[patch];
-  } catch (error) {
-    console.warn("Couldn't read Riot's patch notes; showing client versions instead.", error);
-  }
+  await refreshLabels(patches);
   console.log(`labels: live ${patches.latest.label}, PBE ${patches.pbe.label}`);
 
   const manifest: Manifest = { generatedAt: new Date().toISOString(), patches };

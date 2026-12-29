@@ -122,6 +122,7 @@ The stats bucket (private) holds:
 state/{platform}.json                           player pool and last-crawl times
 seen/{platform}.txt                             processed match IDs
 patches.json                                    the patch timeline
+game-data/last-good.json.gz                     the last game data that passed the tests, for deploys to fall back to
 boards/set{N}/{patch}/{runStart}-{region}.jsonl.gz   stored boards
 summaries/set{N}/[ranks/{floor}/]{patch}.json   each patch's tier list stats, kept permanently
 comps/set{N}/[ranks/{floor}/]{patch}.json       each patch's detected comps, kept permanently

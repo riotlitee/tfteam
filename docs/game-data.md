@@ -29,6 +29,13 @@ yet is pieced together separately; see [below](#before-communitydragon-has-a-new
 - **Augments** with their tiers, read from icon file names (a field of their own from Set 19 on).
 - **Shop odds and champion pool**, from Riot's map data, for Roll Odds.
 
+## When new data fails
+
+Deploys download the game data afresh and run the tests against it. Data that passes is saved in the stats bucket
+(`game-data/last-good.json.gz`). When new data fails, or can't be downloaded, the deploy restores that copy, runs the
+tests again and carries on, so stats and merged changes still go out. If they fail with it too, the problem isn't the
+data, and the deploy fails. Patch names are still refreshed, since they come from Riot's notes.
+
 ## The newer export format
 
 From Set 19 on, CommunityDragon's export is laid out differently (`NEW_FORMAT_FROM` in `scripts/data/transform.ts`):

@@ -1,7 +1,6 @@
 import { appendFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { gzipSync } from "node:zlib";
 import {
   type AutoComp,
   autoCompsSchema,
@@ -19,9 +18,9 @@ import {
   traitStatsSchema,
 } from "../src/lib/data/schema.ts";
 import { BOARD_ITEM_KINDS, EXPLORER_FILES } from "../src/lib/explorer/files.ts";
-import { encodeExplorer } from "../src/lib/explorer/format.ts";
 import { BoardResolver, type ResolvedBoard, uniqueBoards } from "./stats/boards.ts";
 import { ExplorerCollector } from "./stats/explorer.ts";
+import { writeExplorerFiles } from "./stats/explorer-files.ts";
 import { ChampionAccumulator } from "./stats/champion-stats.ts";
 import { CompDetector } from "./stats/comps.ts";
 import { DatabaseAccumulator } from "./stats/database-stats.ts";
@@ -178,38 +177,30 @@ async function writeLittleLegends(dir: string, legends: LittleLegendAccumulator)
   }
 }
 
-/**
- * The Explorer's files (see `EXPLORER_FILES`): every board behind `stats` and the other offered rank floors, in one
- * file per champion, trait or item and rank, so a floor downloads only the ranks it covers.
- */
-async function writeExplorer(dir: string, read: ReadBoards, data: SetData, stats: SetStats, chunks: BoardChunk[]) {
+/** Collects the boards the Explorer offers: every rank down to the lowest floor the set's tier lists have. */
+function explorerCollector(data: SetData, stats: SetStats) {
   const offered = [stats.rankFloor, ...(stats.ranks ?? [])];
   const lowest = RANK_OPTIONS.findLast((floor) => offered.includes(floor)) ?? stats.rankFloor;
-  const buckets = new Set(FLOOR_BUCKETS[lowest]);
   const collector = new ExplorerCollector(
     new Set(data.items.filter((item) => BOARD_ITEM_KINDS.includes(item.kind)).map((item) => item.apiName)),
   );
-  const resolver = new BoardResolver(data);
-  for (const chunk of chunks) {
-    for (const row of await read(chunk)) if (buckets.has(row[2])) collector.add(row[2], resolver.board(row));
-  }
+  return { collector, lowest };
+}
 
+/** Writes the Explorer's files (see `EXPLORER_FILES`) under `dir`, for the ranks down to `lowest`. */
+async function writeExplorer(dir: string, stats: SetStats, collector: ExplorerCollector, lowest: RankFloor) {
   const defaultRank = RANK_OPTIONS.indexOf(stats.rankFloor);
-  const write = async (path: string, contents: Uint8Array | string) => {
-    await mkdir(dirname(join(dir, path)), { recursive: true });
-    await writeFile(join(dir, path), contents);
-    return typeof contents === "string" ? Buffer.byteLength(contents) : contents.byteLength;
-  };
-  const written = { champion: { files: 0, bytes: 0 }, trait: { files: 0, bytes: 0 }, item: { files: 0, bytes: 0 } };
-  for (const { kind, apiName, rank, boards } of collector.parts(RANK_OPTIONS.indexOf(lowest) + 1)) {
-    // gzip's default level: level 9 takes about eight times as long for files only 1.5% smaller.
-    const contents = gzipSync(encodeExplorer(boards, defaultRank, collector.population));
-    written[kind].bytes += await write(EXPLORER_FILES[kind](apiName, RANK_OPTIONS[rank]!), contents);
-    written[kind].files += 1;
-  }
-  const totals = await write(EXPLORER_FILES.totals, JSON.stringify(collector.totals.results(defaultRank)));
+  const { population, totals } = collector;
+  const ranks = RANK_OPTIONS.indexOf(lowest) + 1;
+  const written = await writeExplorerFiles({ dir, ...collector.results(), ranks, defaultRank, population });
+  const totalsJson = JSON.stringify(totals.results(defaultRank));
+  await mkdir(dirname(join(dir, EXPLORER_FILES.totals)), { recursive: true });
+  await writeFile(join(dir, EXPLORER_FILES.totals), totalsJson);
   const summary = (kind: keyof typeof written) => `${written[kind].files} ${kind} files (${mb(written[kind].bytes)})`;
-  console.log(`  explorer: ${summary("champion")}, ${summary("trait")}, ${summary("item")}, totals (${mb(totals)})`);
+  console.log(
+    `  explorer: ${summary("champion")}, ${summary("trait")}, ${summary("item")}, ` +
+      `totals (${mb(Buffer.byteLength(totalsJson))})`,
+  );
 }
 
 const mb = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
@@ -225,20 +216,31 @@ async function writeDetails(store: StatsStore, read: ReadBoards, data: SetData, 
   if (stats.status !== "ready") return figures;
 
   // One pass feeds every accumulator; comps need a second to collect details for the signatures that qualify.
+  // The first also collects the Explorer's boards, some from below the stats' floor.
   const eachBoard = boardsOf(read, data, stats, chunks);
+  const { collector, lowest } = explorerCollector(data, stats);
+  const explorerBuckets = new Set(FLOOR_BUCKETS[lowest]);
+  const buckets = new Set(FLOOR_BUCKETS[stats.rankFloor]);
+  const resolver = new BoardResolver(data);
   const champions = new ChampionAccumulator();
   const database = new DatabaseAccumulator();
   const comps = new CompDetector(data);
   const legends = new LittleLegendAccumulator();
-  await eachBoard((board) => {
-    champions.add(board);
-    database.add(board);
-    comps.count(board);
-    legends.add(board);
-    figures.boards += 1;
-    if (board.lastRound !== undefined) figures.withRounds += 1;
-    if (board.companion) figures.withCompanions += 1;
-  });
+  for (const chunk of chunks) {
+    for (const row of await read(chunk)) {
+      if (!explorerBuckets.has(row[2])) continue;
+      const board = resolver.board(row);
+      collector.add(row[2], board);
+      if (!buckets.has(row[2])) continue;
+      champions.add(board);
+      database.add(board);
+      comps.count(board);
+      legends.add(board);
+      figures.boards += 1;
+      if (board.lastRound !== undefined) figures.withRounds += 1;
+      if (board.companion) figures.withCompanions += 1;
+    }
+  }
   await eachBoard((board) => comps.add(board));
   const detected = comps.results();
 
@@ -257,7 +259,7 @@ async function writeDetails(store: StatsStore, read: ReadBoards, data: SetData, 
   );
 
   await writeLittleLegends(dir, legends);
-  await writeExplorer(dir, read, data, stats, chunks);
+  await writeExplorer(dir, stats, collector, lowest);
   return { ...figures, comps: detected.length };
 }
 

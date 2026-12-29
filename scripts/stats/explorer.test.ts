@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ResolvedBoard } from "./boards.ts";
-import { ExplorerCollector, type ExplorerPart } from "./explorer.ts";
+import { boardsByRank, ExplorerCollector, type ExplorerEntry } from "./explorer.ts";
 
 const board = (placement: number, units: string[], traits: string[] = []): ResolvedBoard => ({
   placement,
@@ -8,7 +8,20 @@ const board = (placement: number, units: string[], traits: string[] = []): Resol
   units: units.map((apiName, i) => ({ apiName, star: 2, items: i === 0 ? ["JG", "BB"] : [] })),
   traits: traits.map((apiName) => ({ apiName, minUnits: 3, style: 1, count: 3 })),
 });
-const placements = (parts: ExplorerPart[], kind: ExplorerPart["kind"], apiName: string) =>
+/** Every file the collector's boards make: an entry's boards at one rank. */
+const partsOf = (collector: ExplorerCollector, ranks: number) => {
+  const { packed, entries } = collector.results();
+  return entries.flatMap((entry) =>
+    boardsByRank(packed, entry, ranks).map((boards, rank) => ({
+      kind: entry.kind,
+      apiName: entry.apiName,
+      rank,
+      boards,
+    })),
+  );
+};
+type Part = ReturnType<typeof partsOf>[number];
+const placements = (parts: Part[], kind: ExplorerEntry["kind"], apiName: string) =>
   parts
     .filter((part) => part.kind === kind && part.apiName === apiName)
     .map((part) => part.boards.map((entry) => entry.placement));
@@ -19,7 +32,7 @@ describe("ExplorerCollector", () => {
   collector.add("master_plus", board(2, ["Ahri"]));
   collector.add("diamond", board(3, ["Sett", "Sett"], ["Blossom", "Blossom"]));
   collector.add("diamond", board(4, ["Ahri"]));
-  const parts = [...collector.parts(2)];
+  const parts = partsOf(collector, 2);
 
   it("files every board once under each of its champions and traits, split by rank", () => {
     expect(collector.population).toEqual([2, 2, 0, 0, 0]);
@@ -39,7 +52,7 @@ describe("ExplorerCollector", () => {
         { apiName: "Sett", star: 2, items: ["JG"] },
       ],
     });
-    const parts = [...collector.parts(1)];
+    const parts = partsOf(collector, 1);
     expect(placements(parts, "item", "JG")).toEqual([[1, 2]]);
     expect(placements(parts, "item", "BB")).toEqual([]);
   });
@@ -47,7 +60,7 @@ describe("ExplorerCollector", () => {
   it("gives every champion and trait a part for each rank, even without boards there", () => {
     const collector = new ExplorerCollector();
     collector.add("master_plus", board(1, ["Ahri"]));
-    expect([...collector.parts(3)].map((part) => [part.rank, part.boards.length])).toEqual([
+    expect(partsOf(collector, 3).map((part) => [part.rank, part.boards.length])).toEqual([
       [0, 1],
       [1, 0],
       [2, 0],
