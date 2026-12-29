@@ -35,7 +35,7 @@ export const chunkTime = (name: string) =>
  */
 export class StatsStore {
   readonly blobs: BlobStore;
-  /** Patches whose saved summaries and comps are left out (see `supersededPatches`). */
+  /** Patches whose saved summaries and comps are left out (see `ignoreReplacedPatches`). */
   ignoredPatches = new Set<string>();
 
   constructor(blobs: BlobStore) {
@@ -147,6 +147,22 @@ export class StatsStore {
       for (const chunk of chunks) {
         if (stale.has(patchOf(chunk)) && !(await isNeeded(chunk))) await this.blobs.delete(chunk.key);
       }
+    }
+  }
+
+  /**
+   * Ignores the saved stats of patches replaced on their release day, whose games are counted as the replacing patch's.
+   * Not where that has neither boards nor counters: 19.1b was read only after its boards were pruned, so what was saved
+   * as 19.1 is all there is of those games.
+   */
+  async ignoreReplacedPatches(timeline: TftPatch[], chunks: BoardChunk[]) {
+    this.ignoredPatches = new Set();
+    for (const [patch, replacement] of patchReplacements(timeline)) {
+      const set = timeline.find((entry) => entry.label === patch)!.set;
+      const hasBoards = chunks.some(
+        (chunk) => chunk.set === set && (chunk.patch === patch || chunk.patch === replacement),
+      );
+      if (hasBoards || (await this.counters(set, replacement))) this.ignoredPatches.add(patch);
     }
   }
 

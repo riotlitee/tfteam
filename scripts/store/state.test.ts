@@ -40,6 +40,29 @@ describe("StatsStore", () => {
     expect((await store.previousComps(18, "18.4b", "diamond"))?.patch).toBe("18.3b");
   });
 
+  it("ignores a replaced patch only where the replacing one has data", async () => {
+    root = await mkdtemp(join(tmpdir(), "tft-stats-"));
+    const store = new StatsStore(new FileBlobStore(root));
+    const timeline = [
+      { label: "19.1", set: 19, since: 1 },
+      { label: "19.1b", set: 19, since: 1 },
+      { label: "19.2", set: 19, since: 2 },
+    ];
+    const ignored = async () => {
+      await store.ignoreReplacedPatches(timeline, await store.listBoardChunks());
+      return [...store.ignoredPatches];
+    };
+    expect(await ignored()).toEqual([]);
+
+    // Games filed as 19.1 before 19.1b was announced count as 19.1b's.
+    await store.appendBoards(19, "19.1", "20261205T120000Z-americas", matchToRows(match(), "diamond"));
+    expect(await ignored()).toEqual(["19.1"]);
+
+    await store.blobs.delete((await store.listBoardChunks())[0]!.key);
+    await store.putCounters({ set: 19, patch: "19.1b", updatedAt: "", buckets: {} });
+    expect(await ignored()).toEqual(["19.1"]);
+  });
+
   it("finds earlier patches' summaries and comps at a rank floor, whether default or saved for that floor", async () => {
     root = await mkdtemp(join(tmpdir(), "tft-stats-"));
     const store = new StatsStore(new FileBlobStore(root));
