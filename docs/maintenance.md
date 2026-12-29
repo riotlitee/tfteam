@@ -45,6 +45,8 @@ what recurs and what's known.
 2. Stats appear once the set has enough games, at a lower rank floor at first while the ladder fills up.
 3. About 7 days after the previous set stopped receiving games, a deploy freezes it. Check the deploy log for
    `set {N}: frozen at patch …`, then that its pages and Explorer still load.
+4. Add the previous set to `FINAL_CLIENT` in `scripts/build-data.ts` with its last client patch, before the client drops
+   data its guides use, which would fail the tests and stop deploys (see [Game data](game-data.md#older-sets)).
 
 ## Re-freezing a set
 

@@ -26,8 +26,19 @@ yet is pieced together separately; see [below](#before-communitydragon-has-a-new
   Duplicates (CommunityDragon often lists an item twice) are merged, keeping the richer entry, and the others become
   aliases, so match data naming either one resolves.
 
-- **Augments** with their tiers, read from icon file names.
+- **Augments** with their tiers, read from icon file names (a field of their own from Set 19 on).
 - **Shop odds and champion pool**, from Riot's map data, for Roll Odds.
+
+## The newer export format
+
+From Set 19 on, CommunityDragon's export is laid out differently (`NEW_FORMAT_FROM` in `scripts/data/transform.ts`):
+
+- Items shared between sets are listed only under new ids (`DA_BlueBuff`). They keep the previous set's
+  (`TFT_Item_BlueBuff`), matched by name, since guides, links and saved stats use those.
+- Traits list upgrades that aren't unit counts among their breakpoints (a second, prismatic 7). Only the first of each
+  count is kept, and the stats find a breakpoint by unit count rather than Riot's tier.
+- Beach Pop has only a placeholder breakpoint, so its real ones are in `MISSING_BREAKPOINTS`.
+- A few augments are missing, and are added from Riot's Data Dragon, without a tier.
 
 ## Set items are confirmed by match data
 
@@ -42,6 +53,10 @@ The live client keeps older sets' data, so the site can show them, but Riot stop
 and data can drift. When a set is frozen (see [Match stats](match-stats.md#finished-sets)), its game data is archived
 with its stats and used instead of the client's copy from then on. In the set switcher, older sets always show live
 data, labelled with the patch their stats come from.
+
+Later clients also drop what the live set doesn't use: after Set 19 launched, Set 18 lost half its augments. So
+`FINAL_CLIENT` in `scripts/build-data.ts` names the last client patch of a finished set, whose export CommunityDragon
+keeps, and the set is read from there. Set 17 and older are still complete in the current one.
 
 ## Before CommunityDragon has a new set
 

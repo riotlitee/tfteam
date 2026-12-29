@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { championSchema, type Champion, type Trait } from "../../src/lib/data/schema.ts";
+import { championSchema, type Champion, type Item, type Trait } from "../../src/lib/data/schema.ts";
 import type { RawChampion, RawItem, RawSet, RawTrait } from "./cdragon.ts";
 import {
   buildAugments,
@@ -8,6 +8,7 @@ import {
   championRole,
   championTraitApiNames,
   gameAssetUrl,
+  keepSharedIds,
   parseAugmentTier,
   pluginAssetUrl,
   binHash,
@@ -313,5 +314,119 @@ describe("weightFormTraits", () => {
     ] as Trait[];
     const weighted = weightFormTraits(champions, traits);
     expect(weighted.map((champion) => champion.traitCounts)).toEqual([undefined, { Coven: 2 }, undefined]);
+  });
+});
+
+describe("the newer export format (Set 19 on)", () => {
+  const trait = (apiName: string, minUnits: number[]): RawTrait => ({
+    apiName,
+    name: apiName,
+    desc: "Intro<row>Placeholder so validation lets me chuck it in</row>",
+    icon: null,
+    effects: minUnits.map((count, index) => ({ minUnits: count, maxUnits: 25000, style: index + 1, variables: {} })),
+  });
+  const build = (number: number, overrides: Partial<RawSet>, items: RawItem[] = []) =>
+    buildSet(
+      { number, mutator: "", name: "", champions: [], traits: [], items: [], augments: [], ...overrides },
+      new Map(items.map((item) => [item.apiName, item])),
+      {},
+      "latest",
+    );
+  const ranges = (number: number, ...traits: RawTrait[]) =>
+    build(number, { traits }).traits.map(({ breakpoints }) => breakpoints.map((b) => [b.minUnits, b.maxUnits]));
+
+  it("keeps one breakpoint per unit count, and leaves older sets' as they are", () => {
+    const heartsteel = trait("DA_Heartsteel19", [5, 7, 7]);
+    expect(ranges(19, heartsteel)).toEqual([[[5, 6], [7, 25000]]]); // prettier-ignore
+    expect(ranges(18, heartsteel)[0]).toHaveLength(3);
+  });
+
+  it("fills in known breakpoints for a placeholder, and drops a trait with nothing else", () => {
+    expect(ranges(19, trait("DA_OceanSong19", [0]))).toEqual([[[3, 4], [5, 6], [7, 25000]]]); // prettier-ignore
+    expect(ranges(19, trait("DA_MysticInstrument19", [0]))).toEqual([]);
+    expect(build(19, { traits: [trait("DA_OceanSong19", [0])] }).traits[0]!.desc).toBe("Intro");
+  });
+
+  it("reads augment tiers from their field, and skips what an augment becomes", () => {
+    const augments = [
+      rawItem({ apiName: "DA_19_PyramidScheme", name: "Pyramid Scheme", icon: "scheme.png", tier: "Prismatic" }),
+      rawItem({
+        apiName: "DA_19_PyramidScheme_Level2",
+        name: "Pyramid Scheme, Level 2",
+        icon: "a.png",
+        tier: "Silver",
+      }),
+    ];
+    const set = build(19, { augments: augments.map((augment) => augment.apiName) }, augments);
+    expect(set.augments.map((augment) => [augment.apiName, augment.tier])).toEqual([["DA_19_PyramidScheme", 3]]);
+  });
+
+  it("starts an item's text with the stats it gives, unless the text already does", () => {
+    const sword = rawItem({
+      apiName: "DA_Component_BFSword",
+      name: "B.F. Sword",
+      desc: "%i:scaleAD% +10% Attack Damage",
+      statLine: "%i:scaleAD%&nbsp;+10%",
+    });
+    const blade = rawItem({
+      apiName: "DA_Deathblade",
+      name: "Deathblade",
+      composition: [sword.apiName, sword.apiName],
+      desc: "Deal more damage.",
+      statLine: "%i:scaleAD%&nbsp;+55% ",
+    });
+    const { items } = build(19, { items: [sword.apiName, blade.apiName] }, [sword, blade]);
+    expect(items.map((item) => item.desc)).toEqual([
+      "%i:scaleAD% +10% Attack Damage",
+      "%i:scaleAD%&nbsp;+55%<br><br>Deal more damage.",
+    ]);
+  });
+
+  it("tells shop champions with the same name apart by a trait", () => {
+    const akali = (apiName: string, traits: string[]) =>
+      ({ apiName, name: "Akali", cost: 4, traits, stats: {}, ability: { variables: [] } }) as unknown as RawChampion;
+    const champions = [akali("DA_AkaliKDA19", ["K/DA"]), akali("DA_Akali_TrueDamage19", ["True Damage"])];
+    expect(build(19, { champions }).champions.map((champion) => champion.name)).toEqual([
+      "Akali (K/DA)",
+      "Akali (True Damage)",
+    ]);
+  });
+});
+
+describe("keepSharedIds", () => {
+  const item = (apiName: string, name: string, kind: Item["kind"]) => ({ apiName, name, kind, desc: apiName }) as Item;
+
+  it("gives shared items the previous set's ids, whichever id match data uses", () => {
+    const { items, aliases } = keepSharedIds(
+      {
+        items: [
+          item("DA_BlueBuff", "Blue Buff", "completed"),
+          item("DA_RanduinsOmen", "Randuin's Omen", "set"),
+          item("DA_Mystic19_Emblem", "Mystic Emblem", "emblem"),
+        ],
+        aliases: { DA_BlueBuffCopy: "DA_BlueBuff" },
+      },
+      {
+        items: [
+          item("TFT_Item_BlueBuff", "Blue Buff", "completed"),
+          item("TFT4_Item_OrnnRanduinsSanctum", "Randuin's Omen", "artifact"),
+          item("DA_Mystic18_Emblem", "Mystic Emblem", "emblem"),
+        ],
+        itemAliases: { TFT_Item_SeraphsEmbrace: "TFT_Item_BlueBuff", DA_Gone: "TFT_Item_Gone" },
+      },
+    );
+    expect(items.map(({ apiName, kind }) => [apiName, kind])).toEqual([
+      ["TFT_Item_BlueBuff", "completed"],
+      ["TFT4_Item_OrnnRanduinsSanctum", "artifact"],
+      ["DA_Mystic19_Emblem", "emblem"],
+    ]);
+    // The new export's text, not the previous set's.
+    expect(items[0]!.desc).toBe("DA_BlueBuff");
+    expect(aliases).toEqual({
+      TFT_Item_SeraphsEmbrace: "TFT_Item_BlueBuff",
+      DA_BlueBuffCopy: "TFT_Item_BlueBuff",
+      DA_BlueBuff: "TFT_Item_BlueBuff",
+      DA_RanduinsOmen: "TFT4_Item_OrnnRanduinsSanctum",
+    });
   });
 });

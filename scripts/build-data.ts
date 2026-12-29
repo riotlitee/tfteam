@@ -1,11 +1,20 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PATCHES } from "../src/lib/data/constants.ts";
-import { type Manifest, manifestSchema, type Patch, setDataSchema } from "../src/lib/data/schema.ts";
+import {
+  type Augment,
+  type Manifest,
+  manifestSchema,
+  type Patch,
+  type SetData,
+  setDataSchema,
+} from "../src/lib/data/schema.ts";
+import { setOfApiName } from "../src/lib/game/api-names.ts";
 import { fetchMapData, fetchTeamPlanner, fetchTftData, fetchVersion, patchLabel } from "./data/cdragon.ts";
+import { dataDragonImage, fetchDataDragon } from "./data/ddragon.ts";
 import { buildShop } from "./data/shop.ts";
 import { fetchTftPatches, switcherLabels } from "./lib/tft-patches.ts";
-import { buildSet, mainlineSets } from "./data/transform.ts";
+import { augmentKey, buildSet, mainlineSets, NEW_FORMAT_FROM } from "./data/transform.ts";
 
 const OUT_DIR = join(import.meta.dirname, "..", "public", "data");
 const force = process.argv.includes("--force");
@@ -16,6 +25,41 @@ async function readManifest(): Promise<Manifest | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * The client patch to read a finished set from: its last one. Later clients drop what the live set doesn't use (after
+ * Set 19 launched, Set 18 lost half its augments), which the set's guides and pages still need.
+ */
+const FINAL_CLIENT: Record<number, string> = { 18: "16.23" };
+
+async function finishedSet(number: number, client: string) {
+  const [data, teamPlanner] = await Promise.all([fetchTftData(client), fetchTeamPlanner(client)]);
+  const raw = data.setData.find((set) => set.mutator === `TFTSet${number}`);
+  if (!raw) throw new Error(`Client ${client} has no set ${number}; check FINAL_CLIENT`);
+  return buildSet(raw, new Map(data.items.map((item) => [item.apiName, item])), teamPlanner, client);
+}
+/** Both patches show the same finished sets, so each is read once. */
+const finishedSets = new Map<number, ReturnType<typeof finishedSet>>();
+
+/**
+ * Augments the client's data leaves out though the set has them (Set 19's Zeke's Herald), from Riot's Data Dragon. It
+ * only covers the live set, and has no tiers.
+ */
+async function missingAugments({ number, augments }: SetData): Promise<Augment[]> {
+  const dataDragon = await fetchDataDragon();
+  if (!dataDragon.champions.some((champion) => setOfApiName(champion.id) === number)) return [];
+  const known = new Set(augments.flatMap(({ apiName, name }) => [apiName, augmentKey(name)]));
+  return dataDragon.augments
+    .filter(({ id, name }) => !known.has(id) && !known.has(augmentKey(name)))
+    .map((augment) => ({
+      apiName: augment.id,
+      name: augment.name,
+      desc: augment.description,
+      icon: dataDragonImage(dataDragon.version, augment.image),
+      effects: {},
+      associatedTraits: [],
+    }));
 }
 
 async function buildPatch(patch: Patch, version: string) {
@@ -34,9 +78,25 @@ async function buildPatch(patch: Patch, version: string) {
   await mkdir(dir, { recursive: true });
 
   const sets = mainlineSets(data.setData);
-  for (const raw of sets) {
+  let previous: SetData | undefined;
+  // Oldest first, since a set's shared items keep the previous one's ids.
+  for (const raw of sets.toReversed()) {
     const shop = map ? buildShop(map, raw.number) : null;
-    const set = setDataSchema.parse({ ...buildSet(raw, itemsByApi, teamPlanner, patch), ...(shop && { shop }) });
+    const client = FINAL_CLIENT[raw.number];
+    if (client && !finishedSets.has(raw.number)) finishedSets.set(raw.number, finishedSet(raw.number, client));
+    const built =
+      (await finishedSets.get(raw.number)) ??
+      buildSet(raw, itemsByApi, teamPlanner, patch, raw.number >= NEW_FORMAT_FROM ? previous : undefined);
+    const set = setDataSchema.parse({ ...built, ...(shop && { shop }) });
+    if (set.number >= NEW_FORMAT_FROM) {
+      const missing = await missingAugments(set).catch((error: unknown) => {
+        console.warn(`[${patch}] couldn't check Data Dragon for missing augments`, error);
+        return [];
+      });
+      if (missing.length) console.log(`[${patch}] from Data Dragon: ${missing.map(({ name }) => name).join(", ")}`);
+      set.augments = [...set.augments, ...missing].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    previous = set;
     await writeFile(join(dir, `set${set.number}.json`), JSON.stringify(set));
     console.log(
       `[${patch}] set ${set.number}: ${set.champions.length} champions, ${set.traits.length} traits, ` +

@@ -58,13 +58,30 @@ export const augmentKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9
 
 const isDisplayable = (name: string | null): name is string => !!name && !/[_@{}]/.test(name);
 
-/** Augment tiers are only encoded in icon filenames, e.g. `foo_ii.tex`, `foo-iii.tex` or `foo3.tex`. */
+/**
+ * The first set CommunityDragon exports in its newer format: shared items under new ids, augment tiers in a field of
+ * their own, and trait tiers that aren't unit counts listed among the breakpoints.
+ */
+export const NEW_FORMAT_FROM = 19;
+
+/** Before Set 19's export, augment tiers are only encoded in icon filenames, e.g. `foo_ii.tex`, `foo-iii.tex` or `foo3.tex`. */
 export function parseAugmentTier(icon: string | null): AugmentTier | null {
   const file = icon?.toLowerCase().replace(/\.[a-z]+$/, "") ?? "";
   const numeral = file.match(/[_-](i{1,3})$/)?.[1];
   if (numeral) return numeral.length as AugmentTier;
   const digit = file.match(/([1-3])$/)?.[1];
   return digit ? (Number(digit) as AugmentTier) : null;
+}
+
+const TIER_NAMES: Record<string, AugmentTier> = { Silver: 1, Gold: 2, Prismatic: 3 };
+const augmentTier = (raw: RawItem | undefined) => TIER_NAMES[raw?.tier ?? ""] ?? parseAugmentTier(raw?.icon ?? null);
+
+/** An item's text, starting with the stats it gives where the export keeps those apart. */
+function itemDesc(raw: RawItem): string {
+  const desc = raw.desc ?? "";
+  const stats = raw.statLine?.trim();
+  // A component's description is its stats.
+  return stats && !desc.startsWith(stats.split("&nbsp;")[0]!) ? [stats, desc].filter(Boolean).join("<br><br>") : desc;
 }
 
 /** Upper bound CDragon uses for open-ended breakpoints; also substituted when it reports none. */
@@ -92,12 +109,49 @@ export function championTraitApiNames(traits: RawTrait[], championTraitNames: Se
  * Keeps every trait in the set, since match data reports augment- and mechanic-granted ones too.
  * `championApiNames` marks those carried by shop champions (or their forms).
  */
+/**
+ * Breakpoints the export doesn't have, by trait. Set 19's Beach Pop has a placeholder instead; these are the ones ranked
+ * boards show.
+ */
+const MISSING_BREAKPOINTS: Record<string, { minUnits: number; style: number }[]> = {
+  DA_OceanSong19: [
+    { minUnits: 3, style: 1 },
+    { minUnits: 5, style: 3 },
+    { minUnits: 7, style: 5 },
+  ],
+};
+
+/**
+ * A trait's breakpoints, one per unit count. Set 19's export repeats a count for upgrades that need more than units
+ * (a prismatic tier at the same 7), so the first stands for it, and lists placeholders at 0 units.
+ */
+function traitEffects({ apiName, effects }: RawTrait): RawTrait["effects"] {
+  const counts = new Set<number>();
+  const kept = effects.filter(({ minUnits }) => {
+    const count = minUnits ?? 1;
+    return count > 0 && !counts.has(count) && counts.add(count);
+  });
+  const missing = kept.length === 0 ? MISSING_BREAKPOINTS[apiName] : undefined;
+  const found = missing?.map((entry) => ({ ...entry, maxUnits: null, variables: effects[0]?.variables ?? {} })) ?? kept;
+  if (found.length === effects.length && !missing) return effects;
+  return found.map((effect, index) => {
+    const next = found[index + 1]?.minUnits;
+    return { ...effect, maxUnits: next ? next - 1 : null };
+  });
+}
+
 function buildTraits(set: RawSet, patch: string, championApiNames: Set<string>): Trait[] {
   return set.traits
-    .map((trait: RawTrait) => ({
+    .flatMap((trait) => {
+      if (set.number < NEW_FORMAT_FROM) return [trait];
+      // With only a placeholder, it's not a trait a board can have (Set 19's Mystical Instrument).
+      const effects = traitEffects(trait);
+      return effects.length ? [{ ...trait, effects }] : [];
+    })
+    .map((trait) => ({
       apiName: trait.apiName,
       name: trait.name,
-      desc: trait.desc ?? "",
+      desc: (trait.desc ?? "").replace(/<row>Placeholder[^<]*<\/row>/g, ""),
       icon: gameAssetUrl(patch, trait.icon),
       breakpoints: trait.effects.map((effect) => ({
         minUnits: effect.minUnits ?? 1,
@@ -214,6 +268,38 @@ function findForms(set: RawSet, shop: RawChampion[]): Map<string, { raw: RawCham
 }
 
 /**
+ * Gives items the set shares with the previous one the id they had there. The newer export lists them only under new
+ * ids (DA_BlueBuff), but guides, links, saved stats and earlier sets all use the old ones (TFT_Item_BlueBuff).
+ */
+export function keepSharedIds(
+  { items, aliases }: { items: Item[]; aliases: Record<string, string> },
+  previous: Pick<SetData, "items" | "itemAliases">,
+): { items: Item[]; aliases: Record<string, string> } {
+  const shared = new Map(
+    previous.items
+      .filter((item) => item.kind !== "emblem" && item.kind !== "set")
+      .map((item) => [normalizeName(item.name), item]),
+  );
+  const renamed = new Map<string, string>();
+  const kept = items.map((item) => {
+    const before = item.kind === "emblem" ? undefined : shared.get(normalizeName(item.name));
+    if (!before) return item;
+    if (before.apiName !== item.apiName) renamed.set(item.apiName, before.apiName);
+    // The kind too: an item can change folder or tag and still be the artifact it was. The newer export also spells some
+    // names worse ("Tacticians Crown").
+    return { ...item, apiName: before.apiName, name: before.name, kind: before.kind };
+  });
+  const ids = new Set(kept.map((item) => item.apiName));
+  // Match data may still name an item by one of its older variants.
+  const older = Object.entries(previous.itemAliases).filter(([alias, target]) => ids.has(target) && !ids.has(alias));
+  const own = Object.entries(aliases).map(([alias, target]) => [alias, renamed.get(target) ?? target]);
+  return { items: kept, aliases: Object.fromEntries([...older, ...own, ...renamed]) };
+}
+
+/** Support items an augment grants (Zeke's Herald), drawn in the augments' folder rather than the set's. */
+const SUPPORT_ITEM = "Item.Equippable.Item.Support";
+
+/**
  * Classifies a set's item pool. The same completed item can appear under several apiNames
  * (e.g. `TFT_Item_InfinityEdge` and a set-specific `DA_InfinityEdge`). Set-specific entries are sometimes
  * empty stubs, so the one with a description wins, then the set-specific one. `aliases` maps every
@@ -266,10 +352,11 @@ export function buildItems(
   // The set's own mechanic items (Set 18's potions): drawn in its icon folder, and not a kind above or a consumable.
   // Some are only rewards or tokens, so the stats keep the ones boards hold (see `confirmSetItems`).
   const classified = new Set([...candidates.values()].flat());
-  const setIcons = new RegExp(`/icons/tft${set.number}/`, "i");
+  const setIcons = new RegExp(`/(icons/tft|gamefeatures/set_)${set.number}/`, "i");
   for (const item of pool) {
-    if (classified.has(item.apiName) || item.composition.length === 2 || item.tags?.includes("Consumable")) continue;
-    if (setIcons.test(item.icon ?? "")) add(item, "set");
+    if (classified.has(item.apiName) || item.composition.length === 2) continue;
+    if (item.tags?.some((tag) => /(^|\.)Consumable(\.|$)/.test(tag))) continue;
+    if (setIcons.test(item.icon ?? "") || item.tags?.includes(SUPPORT_ITEM)) add(item, "set");
   }
 
   const aliases: Record<string, string> = Object.fromEntries(
@@ -288,11 +375,11 @@ export function buildItems(
     .map(({ raw, kind }) => ({
       apiName: raw.apiName,
       name: raw.name,
-      desc: raw.desc ?? "",
+      desc: itemDesc(raw),
       icon: gameAssetUrl(patch, raw.icon),
       kind,
       composition: raw.composition,
-      effects: unhashVariables(raw.effects, raw.desc),
+      effects: unhashVariables(raw.effects, itemDesc(raw)),
       unique: raw.unique,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -307,8 +394,11 @@ export function buildAugments(set: RawSet, itemsByApi: Map<string, RawItem>, pat
   const chosen = new Map<string, Augment>();
   for (const augment of set.augments.flatMap((apiName) => {
     const raw = itemsByApi.get(apiName);
-    const tier = parseAugmentTier(raw?.icon ?? null);
+    const tier = augmentTier(raw);
     if (!raw || !isDisplayable(raw.name) || tier === null) return [];
+    // What an augment becomes, not one a player is offered (Set 19's "Pyramid Scheme, Level 2").
+    const base = raw.apiName.replace(/_Level\d+$/, "");
+    if (base !== raw.apiName && set.augments.includes(base)) return [];
     return [
       {
         apiName: raw.apiName,
@@ -335,6 +425,8 @@ export function buildSet(
   itemsByApi: Map<string, RawItem>,
   teamPlanner: RawTeamPlanner,
   patch: string,
+  /** The set before this one, whose ids shared items keep; only needed from `NEW_FORMAT_FROM` on. */
+  previous?: SetData,
 ): SetData {
   const selected = selectChampions(set, teamPlanner[set.mutator]);
   const forms = findForms(
@@ -348,16 +440,19 @@ export function buildSet(
   const traitApiByName = new Map(
     traits.filter((trait) => trait.source === "champion").map((trait) => [trait.name, trait.apiName]),
   );
+  // An emblem can spell its trait another way (Set 19's "IllBeats Emblem" for Illbeats).
+  const traitByLooseName = new Map([...traitApiByName].map(([name, apiName]) => [normalizeName(name), apiName]));
   // Named forms ("Lux (Coven)") bring different traits, so each is a champion of its own; unnamed
   // same-name clones are the same unit and count as their base.
   const formEntries = [...forms].flatMap(([base, list]) => list.map((form) => ({ base, ...form })));
   const namedForms = formEntries.filter((form) => form.label !== null);
-  const { items: pool, aliases } = buildItems(set, itemsByApi, patch);
+  const built = buildItems(set, itemsByApi, patch);
+  const { items: pool, aliases } = previous ? keepSharedIds(built, previous) : built;
   const items = pool.flatMap((item) => {
     if (item.kind !== "emblem") return [item];
     // Emblems carry no trait reference in CDragon, and some belong to traits that aren't in this set.
     const traitName = item.name.replace(/ Emblem$/, "");
-    const trait = traitApiByName.get(traitName);
+    const trait = traitApiByName.get(traitName) ?? traitByLooseName.get(normalizeName(traitName));
     if (!trait) return [];
     // Some sets only ship emblem stubs without text; every emblem does the same thing in-game.
     const desc = item.desc || `The holder gains the <TFTKeyword>${traitName}</TFTKeyword> trait.`;
@@ -365,12 +460,22 @@ export function buildSet(
   });
   const kept = new Set(items.map((item) => item.apiName));
 
+  // Two shop champions can share a name (Set 19's K/DA and True Damage Akali): their traits tell them apart.
+  const sameName = Map.groupBy(set.number < NEW_FORMAT_FROM ? [] : selected, ({ raw }) => raw.name);
+  const displayName = (raw: RawChampion) => {
+    const others = (sameName.get(raw.name) ?? []).filter((other) => other.raw !== raw);
+    const own = raw.traits.find((name) => others.every((other) => !other.raw.traits.includes(name)));
+    return others.length && own ? `${raw.name} (${own})` : raw.name;
+  };
+
   return {
     number: set.number,
     name: `Set ${set.number}`,
     champions: weightFormTraits(
       [
-        ...selected.map(({ raw, planner }) => buildChampion(raw, patch, traitApiByName, planner)),
+        ...selected.map(({ raw, planner }) =>
+          buildChampion({ ...raw, name: displayName(raw) }, patch, traitApiByName, planner),
+        ),
         ...namedForms.map(({ raw, base }) => buildChampion(raw, patch, traitApiByName, undefined, base)),
       ],
       traits,
