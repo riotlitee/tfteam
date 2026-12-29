@@ -146,8 +146,9 @@ export function midPatchSection(data: unknown): string {
 }
 
 /**
- * A balance change in the notes: `Mana: 30/120 ⇒ 20/110`, with a plain → from Set 19 on. One is enough to start a patch: a single emergency nerf
- * still changes how what it touches plays, and bug and performance fix updates don't list any.
+ * A balance change in the notes: `Mana: 30/120 ⇒ 20/110`, with a plain → from Set 19 on. One is enough to start a
+ * patch: a single emergency nerf still changes how what it touches plays, and bug and performance fix updates don't
+ * list any.
  */
 const BALANCE_CHANGE = /[⇒→]/;
 

@@ -64,7 +64,10 @@ const isDisplayable = (name: string | null): name is string => !!name && !/[_@{}
  */
 export const NEW_FORMAT_FROM = 19;
 
-/** Before Set 19's export, augment tiers are only encoded in icon filenames, e.g. `foo_ii.tex`, `foo-iii.tex` or `foo3.tex`. */
+/**
+ * Before Set 19's export, augment tiers are only encoded in icon filenames, e.g. `foo_ii.tex`, `foo-iii.tex` or
+ * `foo3.tex`.
+ */
 export function parseAugmentTier(icon: string | null): AugmentTier | null {
   const file = icon?.toLowerCase().replace(/\.[a-z]+$/, "") ?? "";
   const numeral = file.match(/[_-](i{1,3})$/)?.[1];
@@ -106,10 +109,6 @@ export function championTraitApiNames(traits: RawTrait[], championTraitNames: Se
 }
 
 /**
- * Keeps every trait in the set, since match data reports augment- and mechanic-granted ones too.
- * `championApiNames` marks those carried by shop champions (or their forms).
- */
-/**
  * Breakpoints the export doesn't have, by trait. Set 19's Beach Pop has a placeholder instead; these are the ones ranked
  * boards show.
  */
@@ -140,6 +139,10 @@ function traitEffects({ apiName, effects }: RawTrait): RawTrait["effects"] {
   });
 }
 
+/**
+ * Keeps every trait in the set, since match data reports augment- and mechanic-granted ones too.
+ * `championApiNames` marks those carried by shop champions (or their forms).
+ */
 function buildTraits(set: RawSet, patch: string, championApiNames: Set<string>): Trait[] {
   return set.traits
     .flatMap((trait) => {

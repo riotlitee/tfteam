@@ -26,21 +26,20 @@ describe("BoardResolver", () => {
     { minUnits: 3, maxUnits: 4, style: 1 },
     { minUnits: 5, maxUnits: 25000, style: 3 },
   ];
-  const resolve = (partial: boolean, traits: [string, number, number][]) =>
+  const resolve = (set: number, traits: [string, number, number][]) =>
     new BoardResolver({
-      number: 19,
-      partial,
+      number: set,
       champions: [],
       traits: [{ apiName: "Duel", breakpoints }],
       items: [],
     } as unknown as SetData).board(["NA1_1", 0, "diamond", 1, 8, [], traits, {}]).traits;
 
-  it("finds a partial set's breakpoint by unit count, so an upgraded tier its breakpoints leave out still counts", () => {
-    expect(resolve(true, [["Duel", 3, 3]])).toEqual([{ apiName: "Duel", minUnits: 3, style: 1, count: 3 }]);
-    expect(resolve(true, [["Duel", 2, 6]])).toEqual([{ apiName: "Duel", minUnits: 5, style: 3, count: 6 }]);
+  it("finds a breakpoint by unit count from Set 19 on, so an upgraded tier the breakpoints leave out still counts", () => {
+    expect(resolve(19, [["Duel", 3, 3]])).toEqual([{ apiName: "Duel", minUnits: 3, style: 1, count: 3 }]);
+    expect(resolve(19, [["Duel", 2, 6]])).toEqual([{ apiName: "Duel", minUnits: 5, style: 3, count: 6 }]);
   });
 
-  it("finds a full set's breakpoint by Riot's tier", () => {
-    expect(resolve(false, [["Duel", 2, 5]])).toEqual([{ apiName: "Duel", minUnits: 5, style: 3, count: 5 }]);
+  it("finds it by Riot's tier in earlier sets, whatever the unit count", () => {
+    expect(resolve(18, [["Duel", 2, 4]])).toEqual([{ apiName: "Duel", minUnits: 5, style: 3, count: 4 }]);
   });
 });
