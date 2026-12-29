@@ -127,8 +127,8 @@ export function boardsByRank(packed: PackedBoards, { ids }: ExplorerEntry, ranks
 
 /**
  * Sorts the Explorer's boards (see `EXPLORER_FILES`): each into the files of every champion, active trait and
- * `boardItems` item on it, by rank, and into the totals. Boards are kept packed until
- * a file is written (see `writeExplorerFiles`).
+ * `boardItems` item on it, by rank, and into the totals. Boards are kept packed until a file is written (see
+ * `writeExplorerFiles`).
  */
 export class ExplorerCollector {
   /** Boards per rank (an index into `RANK_BUCKETS`), so a champion's or trait's shares can be of the whole patch. */

@@ -29,22 +29,22 @@ most 50), `--state <dir>` to store locally instead of R2, and `--dry-run`.
 Match data reports no version (`TFT Unreal Version ?.?.?.?`), so each game is placed in a patch by its start time
 against a timeline read from [Riot's patch notes](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/).
 
-- **Full patches** (18.4): the article list gives each patch's publish time. A patch goes live
-  24 hours later.
+- **Full patches** (18.4): the article list gives each patch's publish time. A patch goes live 24 hours later.
 - **Mid-patch updates** (18.4b, 18.1d): each article's "Mid-Patch Update(s)" section lists dated updates. Set 19's
   articles keep it in a block of its own rather than the article's HTML; both are read.
   - They're lettered the way Riot counts them: each update is the next letter, so 18.1's third update is 18.1d, unless
     the notes name one ("18.4 B-Patch").
-  - Only updates with a balance change (a `⇒` or `→` line) start a patch. Bug and performance fixes stay part of the patch
-    before, so a few days of fixes don't split off on their own.
+  - Only updates with a balance change (a `⇒` or `→` line) start a patch. Bug and performance fixes stay part of the
+    patch before, so a few days of fixes don't split off on their own.
   - The notes give only a date, so an update is taken to go out at 18:00 UTC that day.
 - **Re-reading:** each crawl re-reads every article of the current set (and at least the three newest). The stored
   timeline replaces a re-read patch's entries as a whole, so a letter the notes no longer support doesn't linger.
 - **Re-checking:** each stats build re-checks every stored game's patch against the newest timeline, so games crawled
   before a mid-patch update was announced move to it.
 - **Replaced on release day:** a patch whose b patch is dated its own release day (18.4 and 18.4b) has no time of its
-  own. Its saved stats are ignored (unless the b patch has no data, as with 19.1b, read only after its boards were
-  pruned: Set 19's 19.1 covers all of 19.1 to 19.1d), and boards filed under it count as the replacing patch's when pruning.
+  own. Its saved stats are ignored, and boards filed under it count as the replacing patch's when pruning. The
+  exception is a b patch without any data: 19.1b was read only after its boards were pruned, so 19.1 stays and covers
+  all of 19.1 to 19.1d.
 - **Uncertain hours:** games within 3 hours either side of a patch change are left out of the stats, since rollouts
   vary by region and the hour is an estimate. They stay stored. A set's first patch isn't a change.
 
