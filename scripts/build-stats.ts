@@ -319,6 +319,32 @@ async function saveFloorSummaries(
   }
 }
 
+/**
+ * Saves the stats of patches before `stats`' from their boards. The previous patch's are saved again, since games saved
+ * as its may turn out to be a later mid-patch update's (19.2's, once 19.2b was read). Older ones are saved only if they
+ * never were, as some of their boards may be pruned since.
+ */
+async function saveEarlierPatches(
+  store: StatsStore,
+  data: SetData,
+  stats: SetStats,
+  counters: Map<string, PatchCounters>,
+  newest: string[],
+) {
+  for (const [patch, entry] of counters) {
+    if (comparePatches(patch, stats.patch) >= 0) continue;
+    if (!newest.includes(patch)) {
+      if (await store.counters(data.number, patch)) continue;
+      await store.putCounters(entry);
+    }
+    const { stats: earlier } = buildSetStats(data, [entry]);
+    if (earlier.status !== "ready") continue;
+    await store.putSummary(data.number, patch, JSON.stringify(setStatsSchema.parse(earlier)));
+    // Trends are worked out when the stats are published, once every patch's are saved.
+    await saveFloorSummaries(store, data.number, floorStatsFor(data, [entry], earlier), () => []);
+  }
+}
+
 async function writeRegionFiles(set: number, regionStats: SetStats[]) {
   if (regionStats.length === 0) return;
   await mkdir(join(OUT_DIR, `set${set}`, "regions"), { recursive: true });
@@ -413,6 +439,7 @@ async function buildSet(
   // Saved while the patch still has boards, so the last save before they're pruned covers all of them.
   for (const counters of patches) await store.putCounters(counters);
   const { stats, unknown } = buildSetStats(data, patches);
+  if (stats.status === "ready") await saveEarlierPatches(store, data, stats, counters, newest);
   // Every later pass reads only the boards behind the published stats.
   const readPatch =
     (patch: string): ReadBoards =>

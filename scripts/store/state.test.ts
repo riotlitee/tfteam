@@ -127,6 +127,7 @@ describe("StatsStore", () => {
       await store.appendBoards(18, patch, "20261001T120000Z-americas", rows);
     }
     const day = (date: number) => Date.UTC(2026, 9, date, 18);
+    await store.putCounters({ set: 18, patch: "18.3b", updatedAt: "", buckets: {} });
     await store.pruneBoards(2, [
       { label: "18.3b", set: 18, since: day(1) },
       { label: "18.4", set: 18, since: day(7) },
@@ -151,6 +152,7 @@ describe("StatsStore", () => {
     await store.appendBoards(18, "18.4c", "20261012T120000Z-americas", at(12));
     await store.appendBoards(18, "18.4b", "20261014T120000Z-americas", at(14));
     await store.appendBoards(18, "18.5", "20261022T120000Z-americas", at(22));
+    await store.putCounters({ set: 18, patch: "18.4", updatedAt: "", buckets: {} });
     await store.pruneBoards(2, [
       { label: "18.4", set: 18, since: day(7) },
       { label: "18.4b", set: 18, since: day(10) },
@@ -173,6 +175,7 @@ describe("StatsStore", () => {
     await store.appendBoards(18, "18.4", "20261008T120000Z-americas", at(8));
     await store.appendBoards(18, "18.4b", "20261013T120000Z-americas", at(13));
     await store.appendBoards(18, "18.5", "20261022T120000Z-americas", at(22));
+    await store.putCounters({ set: 18, patch: "18.4", updatedAt: "", buckets: {} });
     await store.pruneBoards(2, [
       { label: "18.4", set: 18, since: day(7) },
       { label: "18.4b", set: 18, since: day(10) },
@@ -182,6 +185,37 @@ describe("StatsStore", () => {
       "20261012T120000Z-americas",
       "20261013T120000Z-americas",
       "20261022T120000Z-americas",
+    ]);
+  });
+
+  it("keeps an old patch's chunks until its own counters are saved", async () => {
+    root = await mkdtemp(join(tmpdir(), "tft-stats-"));
+    const store = new StatsStore(new FileBlobStore(root));
+    const day = (date: number) => Date.UTC(2026, 11, date, 18);
+    const at = (date: number) => matchToRows(match({ game_datetime: day(date) }), "diamond");
+    const counters = (patch: string): PatchCounters => ({ set: 19, patch, updatedAt: "", buckets: {} });
+    // 19.1b and 19.1d were read weeks late: their games are filed, and counted, as 19.1's.
+    await store.appendBoards(19, "19.1", "20261205T120000Z-americas", at(5));
+    await store.appendBoards(19, "19.1", "20261210T120000Z-americas", at(10));
+    await store.appendBoards(19, "19.2", "20261217T120000Z-americas", at(17));
+    await store.appendBoards(19, "19.2b", "20261229T120000Z-americas", at(29));
+    await store.putCounters(counters("19.1"));
+    const timeline = [
+      { label: "19.1", set: 19, since: day(2) },
+      { label: "19.1b", set: 19, since: day(2) },
+      { label: "19.1d", set: 19, since: day(8) },
+      { label: "19.2", set: 19, since: day(16) },
+      { label: "19.2b", set: 19, since: day(18) },
+    ];
+    await store.pruneBoards(2, timeline);
+    expect(await store.listBoardChunks()).toHaveLength(4);
+
+    await store.putCounters(counters("19.1b"));
+    await store.pruneBoards(2, timeline);
+    expect((await store.listBoardChunks()).map((chunk) => chunk.name).sort()).toEqual([
+      "20261210T120000Z-americas",
+      "20261217T120000Z-americas",
+      "20261229T120000Z-americas",
     ]);
   });
 
