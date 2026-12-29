@@ -114,6 +114,9 @@ export class StatsStore {
    * games under the timeline it had then, before a later mid-patch update was announced), since the stats count each
    * game by its own time. A chunk filed under a label the timeline no longer has (a mid-patch update re-lettered or
    * dropped) counts as the patch live when it was written, so it can't take the place of a real patch.
+   *
+   * No chunk goes before the stats build has saved the counters of every patch its games fall in. Updates announced or
+   * read late (19.1b and 19.1d, found weeks on) would otherwise lose their games in the crawl that finds them.
    */
   async pruneBoards(keep: number, timeline: TftPatch[] = []) {
     const replacements = patchReplacements(timeline);
@@ -128,14 +131,21 @@ export class StatsStore {
       const patches = [...new Set(chunks.map(patchOf))].sort((a, b) => comparePatches(b, a));
       const stale = new Set(patches.slice(keep));
       const oldestKept = patches[Math.min(keep, patches.length) - 1];
-      const holdsKeptGames = async (chunk: BoardChunk) =>
-        !!oldestKept &&
-        timeline.some((patch) => patch.set === set) &&
-        (await this.readBoards(chunk)).some(
-          (row) => comparePatches(patchAt(timeline, set, row[1] * 1000) ?? chunk.patch, oldestKept) >= 0,
-        );
+      const saved = new Map<string, boolean>();
+      const isSaved = async (patch: string) => {
+        if (!saved.has(patch)) saved.set(patch, (await this.counters(set, patch)) !== null);
+        return saved.get(patch)!;
+      };
+      const isNeeded = async (chunk: BoardChunk) => {
+        if (!oldestKept || !timeline.some((patch) => patch.set === set)) return false;
+        const rows = await this.readBoards(chunk);
+        for (const patch of new Set(rows.map((row) => patchAt(timeline, set, row[1] * 1000) ?? chunk.patch))) {
+          if (comparePatches(patch, oldestKept) >= 0 || !(await isSaved(patch))) return true;
+        }
+        return false;
+      };
       for (const chunk of chunks) {
-        if (stale.has(patchOf(chunk)) && !(await holdsKeptGames(chunk))) await this.blobs.delete(chunk.key);
+        if (stale.has(patchOf(chunk)) && !(await isNeeded(chunk))) await this.blobs.delete(chunk.key);
       }
     }
   }

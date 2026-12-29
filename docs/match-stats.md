@@ -16,7 +16,7 @@ so the augment tier list and comp guides stay hand-written.
    tier of the player it was found through, and each match is only processed once.
 3. **Each game's patch**, from Riot's patch notes (see [Patches](#patches)), since match data has no version.
 4. **Stores every player's final board** in R2, as one gzipped chunk per set, patch and region per run.
-5. **Prunes** boards older than each set's two newest patches.
+5. **Prunes** boards older than each set's two newest patches, once the stats build has saved their patch's counters.
 
 Each run's summary on its Actions page shows players checked, games kept per tier, failed lookups and the pools'
 make-up.
