@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "data": "tsx scripts/build-data.ts",
     "data:force": "tsx scripts/build-data.ts --force",
+    "game-data": "tsx scripts/game-data.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

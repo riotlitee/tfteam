@@ -27,6 +27,9 @@ jobs:
     # branch can't write to production storage.
     environment: production
     runs-on: ubuntu-latest
+    outputs:
+      # "success" when this deploy uses older game data.
+      fallback: ${{ steps.fallback.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,8 +38,29 @@ jobs:
           cache: npm
       - run: npm ci
       # Lint already ran on the PR; tests run again because they check the freshly generated game data.
-      - run: npm run data
-      - run: npm test
+      - id: data
+        run: npm run data && npm test
+        continue-on-error: true
+      # New data the tests reject (or that can't be downloaded) would otherwise stop every deploy, stats included. If
+      # the last data that passed them fails too, the problem isn't the data, and the deploy fails.
+      - name: Fall back to the last good game data
+        id: fallback
+        if: steps.data.outcome == 'failure'
+        run: npm run game-data -- restore && npm test
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      # Losing one save costs nothing: the copy before it stays.
+      - if: steps.data.outcome == 'success'
+        run: npm run game-data -- save
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
       # When the crawler has boards from a set CommunityDragon doesn't export yet, pieces that set together from Data
       # Dragon and traits inferred from the boards (see docs/game-data.md), so the site shows it early. Once
       # CommunityDragon has the set this does nothing. A failure (e.g. Data Dragon down) only costs the early set.
@@ -85,8 +109,9 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # Opens an issue when deploys fail, and closes it once one succeeds, like the Crawl workflow's alert: the site stays up
-  # on its last build, so without this it can go stale unnoticed. Runs skipped after a failed crawl don't count.
+  # Opens an issue when deploys fail, or keep falling back to older game data, and closes it once that's over, like the
+  # Crawl workflow's alert: the site stays up on its last build or data, so without this it can go stale unnoticed. Runs
+  # skipped after a failed crawl don't count.
   alert:
     needs: [build, deploy]
     if: >-
@@ -101,52 +126,74 @@ jobs:
       - uses: actions/github-script@v9
         env:
           RESULT: ${{ needs.deploy.result }}
+          FALLBACK: ${{ needs.build.outputs.fallback }}
         with:
           script: |
-            const title = "Deploys are failing";
             const repo = context.repo;
             const run = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`;
+            const deployed = process.env.RESULT === "success";
             const { data: issues } = await github.rest.issues.listForRepo({
               ...repo,
               state: "open",
               creator: "github-actions[bot]",
               per_page: 100,
             });
-            const open = issues.find((issue) => issue.title === title && !issue.pull_request);
 
-            if (process.env.RESULT === "success") {
-              if (open) {
-                await github.rest.issues.createComment({ ...repo, issue_number: open.number, body: `Deploys are working again as of [this run](${run}).` });
+            // One failure is often an outage that clears by the next run, so each problem is reported at its second in a
+            // row, and once: commenting on every failure, several times a day, would only add noise.
+            async function report({ title, wrong, happenedIn, body, fixed }) {
+              const open = issues.find((issue) => issue.title === title && !issue.pull_request);
+              if (!wrong) {
+                if (!open) return;
+                await github.rest.issues.createComment({ ...repo, issue_number: open.number, body: fixed });
                 await github.rest.issues.update({ ...repo, issue_number: open.number, state: "closed", state_reason: "completed" });
+                return;
               }
-              return;
-            }
-            // Already reported: commenting on every failure, several times a day, would only add noise.
-            if (open) return;
-
-            // One failure is often an outage that clears by the next run, so wait for a second in a row.
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              ...repo,
-              workflow_id: "deploy.yml",
-              branch: "main",
-              status: "completed",
-              per_page: 20,
-            });
-            const previous = data.workflow_runs.find(
-              (r) => r.id !== context.runId && (r.conclusion === "success" || r.conclusion === "failure"),
-            );
-            if (previous?.conclusion !== "failure") return;
-
-            await github.rest.issues.create({
-              ...repo,
-              title,
+              if (open) return;
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                ...repo,
+                workflow_id: "deploy.yml",
+                branch: "main",
+                status: "completed",
+                per_page: 20,
+              });
+              const previous = data.workflow_runs.find(
+                (r) => r.id !== context.runId && (r.conclusion === "success" || r.conclusion === "failure"),
+              );
+              if (!previous || !(await happenedIn(previous))) return;
               // A user, not repo.owner: that's an organization, which GitHub can't assign issues to.
-              assignees: ["zhenga8533"],
+              await github.rest.issues.create({ ...repo, title, assignees: ["zhenga8533"], body: body.join("\n") });
+            }
+
+            await report({
+              title: "Deploys are failing",
+              wrong: !deployed,
+              happenedIn: (previous) => previous.conclusion === "failure",
+              fixed: `Deploys are working again as of [this run](${run}).`,
               body: [
                 `The last two deploys failed; see [the latest run](${run}) for the error.`,
                 "",
-                "If the tests failed, new game data may have renamed or removed something a comp guide or tier list uses.",
-                "",
                 "Until a deploy succeeds, the site keeps its last build: no new stats, game data or merged changes. This issue closes itself after the next successful deploy.",
-              ].join("\n"),
+              ],
+            });
+
+            // A failed deploy doesn't say whether new game data works again.
+            if (!deployed) return;
+            await report({
+              title: "Deploys are using older game data",
+              wrong: process.env.FALLBACK === "success",
+              happenedIn: async (previous) => {
+                const { data } = await github.rest.actions.listJobsForWorkflowRun({ ...repo, run_id: previous.id });
+                return data.jobs.some((job) =>
+                  job.steps?.some((step) => step.name === "Fall back to the last good game data" && step.conclusion === "success"),
+                );
+              },
+              fixed: `New game data works again as of [this run](${run}).`,
+              body: [
+                `New game data failed in the last two deploys; see the "npm run data && npm test" step of [the latest run](${run}) for the error.`,
+                "",
+                "Usually CommunityDragon renamed or removed something a comp guide or tier list uses, or changed its format.",
+                "",
+                "Until that's fixed, the site uses the last game data that passed the tests. Stats and merged changes still go out. This issue closes itself after the next deploy with new game data.",
+              ],
             });

@@ -9,7 +9,8 @@ TFTeam is a static site: everything it shows is built ahead of time into JSON fi
 
 1. `scripts/build-data.ts` downloads CommunityDragon's export for the live and PBE patches.
 2. It splits it into one small file per set under `public/data/{latest,pbe}/`, plus `public/data/manifest.json`.
-3. While CommunityDragon doesn't export the newest live set yet, `scripts/build-partial-set.ts` pieces it together
+3. If the tests reject it, the last data that passed them is used instead (`scripts/game-data.ts`).
+4. While CommunityDragon doesn't export the newest live set yet, `scripts/build-partial-set.ts` pieces it together
    from Riot's Data Dragon and traits inferred from stored boards.
 
 See [Game data](game-data.md).
@@ -37,7 +38,7 @@ Web Worker over files it downloads on demand.
 
 ```
 scripts/
-  build-data.ts  build-partial-set.ts  crawl.ts  build-stats.ts  publish-explorer.ts  import-guides.ts
+  build-data.ts  game-data.ts  build-partial-set.ts  crawl.ts  build-stats.ts  publish-explorer.ts  import-guides.ts
             entry points
   data/     game data from CommunityDragon (transform, shop odds, set items) and Data Dragon (partial sets)
   guides/   converting imported comp guides and augment tier lists into src/content

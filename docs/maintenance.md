@@ -9,8 +9,11 @@ what recurs and what's known.
   maintainer: at once if Riot rejected the key, otherwise after two failures in a row. It closes the issue after
   the next successful crawl.
 - **Fixing failed deploys.** After two failed deploys in a row, the Deploy workflow opens a "Deploys are failing" issue
-  the same way, and closes it after the next successful one. The site keeps its last build meanwhile. Often new game
-  data has renamed something a guide or tier list uses, which the tests name.
+  the same way, and closes it after the next successful one. The site keeps its last build meanwhile.
+- **Fixing rejected game data.** When new game data fails the tests or can't be downloaded, deploys go on with the last
+  that passed (see [Game data](game-data.md#when-new-data-fails)). After two in a row, a "Deploys are using older game
+  data" issue opens, and closes itself once new data works. Often CommunityDragon has renamed something a guide or tier
+  list uses, which the tests name. Pull requests' CI has no fallback, so it fails until that's fixed.
 - **Replacing a rejected API key.** Crawls use a personal API key, which doesn't expire, but Riot can still reject it
   (if it's regenerated or the product's approval lapses). Crawls then fail with "Riot rejected the API key" and the
   site's stats stop updating until it's replaced: `gh secret set RIOT_API_KEY --env production`. Setting the
@@ -46,7 +49,7 @@ what recurs and what's known.
 3. About 7 days after the previous set stopped receiving games, a deploy freezes it. Check the deploy log for
    `set {N}: frozen at patch …`, then that its pages and Explorer still load.
 4. Add the previous set to `FINAL_CLIENT` in `scripts/build-data.ts` with its last client patch, before the client drops
-   data its guides use, which would fail the tests and stop deploys (see [Game data](game-data.md#older-sets)).
+   data its guides use, which would fail the tests and hold back new game data (see [Game data](game-data.md#older-sets)).
 
 ## Re-freezing a set
 

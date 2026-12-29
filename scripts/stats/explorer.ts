@@ -4,25 +4,28 @@ import { RANK_BUCKETS, type RankBucket } from "../store/types.ts";
 import type { ResolvedBoard } from "./boards.ts";
 
 /** A growable list of non-negative integers, stored in a typed array: 16-bit for small values, else 32-bit. */
-class NumberList {
-  private values: Uint16Array | Uint32Array;
+class NumberList<T extends Uint16Array | Uint32Array> {
+  private values: T;
   length = 0;
 
-  constructor(bits: 16 | 32 = 32) {
-    this.values = bits === 16 ? new Uint16Array(16) : new Uint32Array(16);
+  constructor(private readonly Values: new (length: number | SharedArrayBuffer) => T) {
+    this.values = new Values(16);
   }
 
   push(value: number) {
     if (this.length === this.values.length) {
-      const grown = new (this.values.constructor as Uint32ArrayConstructor)(this.values.length * 2);
+      const grown = new this.Values(this.values.length * 2);
       grown.set(this.values);
       this.values = grown;
     }
     this.values[this.length++] = value;
   }
 
-  at(index: number) {
-    return this.values[index]!;
+  /** The numbers in memory that worker threads can read without copying. */
+  shared(): T {
+    const shared = new this.Values(new SharedArrayBuffer(this.length * this.values.BYTES_PER_ELEMENT));
+    shared.set(this.values.subarray(0, this.length));
+    return shared;
   }
 }
 
@@ -39,13 +42,22 @@ class Dictionary {
 }
 
 /**
- * Every board, packed as numbers one after another: placement, level, rank, then a count and the entries of its units
- * (name, star, item count, items) and traits (name, breakpoint), each in 16 bits. A board as objects takes a couple
- * of kilobytes of memory; packed, about a hundred bytes.
+ * Boards packed as numbers one after another: placement, level, rank, then a count and the entries of its units (name,
+ * star, item count, items) and traits (name, breakpoint), each in 16 bits. A board as objects takes a couple of
+ * kilobytes of memory; packed, about a hundred bytes.
  */
-class BoardStore {
-  private readonly words = new NumberList(16);
-  private readonly starts = new NumberList();
+export interface PackedBoards {
+  words: Uint16Array;
+  /** Where each board starts in `words`. */
+  starts: Uint32Array;
+  units: string[];
+  items: string[];
+  traits: string[];
+}
+
+class BoardPacker {
+  private readonly words = new NumberList(Uint16Array);
+  private readonly starts = new NumberList(Uint32Array);
   private readonly units = new Dictionary();
   private readonly items = new Dictionary();
   private readonly traits = new Dictionary();
@@ -71,49 +83,63 @@ class BoardStore {
     return this.starts.length - 1;
   }
 
-  rank(id: number) {
-    return this.words.at(this.starts.at(id) + 2);
-  }
-
-  get(id: number): ExplorerBoard {
-    let at = this.starts.at(id);
-    const next = () => this.words.at(at++);
-    const board: ExplorerBoard = { placement: next(), level: next(), rank: next(), units: [], traits: [] };
-    for (let units = next(); units > 0; units--) {
-      const apiName = this.units.names[next()]!;
-      const star = next();
-      const items = Array.from({ length: next() }, () => this.items.names[next()]!);
-      board.units.push({ apiName, star, items });
-    }
-    for (let traits = next(); traits > 0; traits--) {
-      board.traits.push({ apiName: this.traits.names[next()]!, minUnits: next() });
-    }
-    return board;
+  packed(): PackedBoards {
+    return {
+      words: this.words.shared(),
+      starts: this.starts.shared(),
+      units: this.units.names,
+      items: this.items.names,
+      traits: this.traits.names,
+    };
   }
 }
 
-export interface ExplorerPart {
+function unpack({ words, starts, units, items, traits }: PackedBoards, id: number): ExplorerBoard {
+  let at = starts[id]!;
+  const next = () => words[at++]!;
+  const board: ExplorerBoard = { placement: next(), level: next(), rank: next(), units: [], traits: [] };
+  for (let count = next(); count > 0; count--) {
+    const apiName = units[next()]!;
+    const star = next();
+    board.units.push({ apiName, star, items: Array.from({ length: next() }, () => items[next()]!) });
+  }
+  for (let count = next(); count > 0; count--) board.traits.push({ apiName: traits[next()]!, minUnits: next() });
+  return board;
+}
+
+/** The boards one champion, trait or item is on. */
+export interface ExplorerEntry {
   kind: "champion" | "trait" | "item";
   apiName: string;
-  /** An index into `RANK_BUCKETS`. */
-  rank: number;
-  boards: ExplorerBoard[];
+  /** Indices into `PackedBoards.starts`. */
+  ids: Uint32Array;
+}
+
+/**
+ * An entry's boards at each of the first `ranks` ranks (indices into `RANK_BUCKETS`), each a file. A rank without boards
+ * still gets one, so a missing file always means something went wrong.
+ */
+export function boardsByRank(packed: PackedBoards, { ids }: ExplorerEntry, ranks: number): ExplorerBoard[][] {
+  const byRank = Array.from({ length: ranks }, (): ExplorerBoard[] => []);
+  for (const id of ids) byRank[packed.words[packed.starts[id]! + 2]!]?.push(unpack(packed, id));
+  return byRank;
 }
 
 /**
  * Sorts the Explorer's boards (see `EXPLORER_FILES`): each into the files of every champion, active trait and
- * `boardItems` item on it, by rank, and into the totals. Boards are kept packed until a file is written.
+ * `boardItems` item on it, by rank, and into the totals. Boards are kept packed until
+ * a file is written (see `writeExplorerFiles`).
  */
 export class ExplorerCollector {
   /** Boards per rank (an index into `RANK_BUCKETS`), so a champion's or trait's shares can be of the whole patch. */
   readonly population: number[] = RANK_BUCKETS.map(() => 0);
   readonly totals = new TotalsAccumulator();
-  private readonly store = new BoardStore();
+  private readonly boards = new BoardPacker();
   /** Board IDs per champion, trait and item. */
   private readonly files = {
-    champion: new Map<string, NumberList>(),
-    trait: new Map<string, NumberList>(),
-    item: new Map<string, NumberList>(),
+    champion: new Map<string, NumberList<Uint32Array>>(),
+    trait: new Map<string, NumberList<Uint32Array>>(),
+    item: new Map<string, NumberList<Uint32Array>>(),
   };
 
   /** `boardItems`: the items that get files of their own (see `BOARD_ITEM_KINDS`). */
@@ -130,34 +156,24 @@ export class ExplorerCollector {
     };
     this.population[rank]! += 1;
     this.totals.add(board);
-    const id = this.store.add(board);
+    const id = this.boards.add(board);
     for (const apiName of new Set(board.units.map((unit) => unit.apiName))) file(this.files.champion, apiName, id);
     for (const apiName of new Set(board.traits.map((trait) => trait.apiName))) file(this.files.trait, apiName, id);
     const items = new Set(board.units.flatMap((unit) => unit.items).filter((apiName) => this.boardItems.has(apiName)));
     for (const apiName of items) file(this.files.item, apiName, id);
   }
 
-  /**
-   * Every champion's, trait's and item's boards at each of the first `ranks` ranks, one file's worth at a time, so only
-   * one file's boards are ever unpacked. A rank without boards still gets a part, so a missing file always
-   * means something went wrong.
-   */
-  *parts(ranks: number): Generator<ExplorerPart> {
-    for (const kind of ["champion", "trait", "item"] as const) {
-      for (const [apiName, ids] of this.files[kind]) {
-        const byRank = Array.from({ length: ranks }, (): ExplorerBoard[] => []);
-        for (let i = 0; i < ids.length; i++) {
-          const id = ids.at(i);
-          byRank[this.store.rank(id)]?.push(this.store.get(id));
-        }
-        for (const [rank, boards] of byRank.entries()) yield { kind, apiName, rank, boards };
-      }
-    }
+  /** Every board added and the champions, traits and items they're filed under, in memory worker threads can share. */
+  results(): { packed: PackedBoards; entries: ExplorerEntry[] } {
+    const entries = (["champion", "trait", "item"] as const).flatMap((kind) =>
+      [...this.files[kind]].map(([apiName, ids]) => ({ kind, apiName, ids: ids.shared() })),
+    );
+    return { packed: this.boards.packed(), entries };
   }
 }
 
-function file(files: Map<string, NumberList>, apiName: string, id: number) {
+function file(files: Map<string, NumberList<Uint32Array>>, apiName: string, id: number) {
   let ids = files.get(apiName);
-  if (!ids) files.set(apiName, (ids = new NumberList()));
+  if (!ids) files.set(apiName, (ids = new NumberList(Uint32Array)));
   ids.push(id);
 }
