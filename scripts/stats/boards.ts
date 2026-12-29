@@ -32,13 +32,13 @@ export class BoardResolver {
   private readonly resolve: ReturnType<typeof resolversFor>;
   private readonly rankable: Set<string>;
   private readonly traits: Map<string, Trait>;
-  private readonly partial: boolean;
+  private readonly set: number;
 
   constructor(data: SetData) {
+    this.set = data.number;
     this.resolve = resolversFor(data);
     this.rankable = rankableItems(data);
     this.traits = new Map(data.traits.map((trait) => [trait.apiName, trait]));
-    this.partial = data.partial === true;
   }
 
   board(row: BoardRow): ResolvedBoard {
@@ -54,7 +54,7 @@ export class BoardResolver {
     });
     const traits = rawTraits.flatMap(([rawTrait, tier, count]) => {
       const apiName = this.resolve.traits.resolve(rawTrait, 0);
-      const breakpoint = apiName ? reachedBreakpoint(this.traits.get(apiName), this.partial, tier, count) : undefined;
+      const breakpoint = apiName ? reachedBreakpoint(this.set, this.traits.get(apiName), tier, count) : undefined;
       return apiName && breakpoint ? [{ apiName, minUnits: breakpoint.minUnits, style: breakpoint.style, count }] : [];
     });
     const { lastRound, companion } = extras;

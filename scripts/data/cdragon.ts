@@ -11,8 +11,12 @@ export interface RawItem {
   effects: Record<string, number | null>;
   associatedTraits: string[];
   unique: boolean;
-  /** e.g. "Consumable"; most are hashes. */
+  /** e.g. "Consumable" or, from Set 19's export on, "Item.Equippable.Consumable"; older ones are mostly hashes. */
   tags?: string[];
+  /** An augment's tier: Silver, Gold or Prismatic. Only from Set 19's export on; older ones have it in the icon name. */
+  tier?: string;
+  /** The stats an item gives, as tooltip markup. Only from Set 19's export on; older ones have them in `desc`. */
+  statLine?: string | null;
 }
 
 export interface RawChampion {

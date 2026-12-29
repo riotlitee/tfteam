@@ -1,3 +1,4 @@
+import { NEW_FORMAT_FROM } from "../data/transform.ts";
 import { RANK_FLOORS, type Region, STAT_TIERS } from "../../src/lib/data/constants.ts";
 import type { RankFloor, SetData, SetStats, StatLine, Trait, TraitStat } from "../../src/lib/data/schema.ts";
 import { addCounter, counterFor, statLine } from "../../src/lib/game/stat-line.ts";
@@ -209,13 +210,13 @@ export function buildRegionStats(
 }
 
 /**
- * The breakpoint a trait reached on a board. Riot's `tier_current` counts reached breakpoints, so it's a 1-based index
- * into them; but a partial set's breakpoints are inferred, leaving out tiers that are upgrades rather than unit counts
- * (Set 19's True Damage reports tier 4 at 3 units), so there the unit count decides, as it does in the browser.
+ * The breakpoint a trait reached on a board. Riot's `tier_current` counts reached tiers, so it's a 1-based index into
+ * the breakpoints. From Set 19 on some tiers are upgrades rather than unit counts (True Damage reports tier 4 at 3
+ * units), which the breakpoints leave out, so there the unit count decides, as it does in the browser.
  */
-export function reachedBreakpoint(trait: Trait | undefined, partial: boolean, tier: number, count?: number) {
+export function reachedBreakpoint(set: number, trait: Trait | undefined, tier: number, count?: number) {
   if (!trait) return undefined;
-  return partial && count !== undefined
+  return set >= NEW_FORMAT_FROM && count !== undefined
     ? trait.breakpoints[activeBreakpointIndex(trait, count)]
     : trait.breakpoints[tier - 1];
 }
@@ -275,7 +276,7 @@ export function buildSetStats(
     const [name = "", tier = "", count] = key.split("|");
     const apiName = traits.resolve(name, counter[0]);
     const trait = apiName ? traitsByApi.get(apiName) : undefined;
-    const breakpoint = reachedBreakpoint(trait, data.partial === true, Number(tier), count ? Number(count) : undefined);
+    const breakpoint = reachedBreakpoint(data.number, trait, Number(tier), count ? Number(count) : undefined);
     if (!apiName || !breakpoint) continue;
     addCounter(counterFor(traitCounters, `${apiName}|${breakpoint.minUnits}`), counter);
   }
