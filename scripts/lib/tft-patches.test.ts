@@ -95,6 +95,49 @@ describe("TFT patch notes", () => {
     ]);
   });
 
+  it("reads the block Set 19's articles keep their updates in", () => {
+    // Modelled on the 19.1 notes: dates are titles among those of the changes, which can hold headings of their own.
+    const change = (title: string, body: string) => ({ title, description: { type: "html", body } });
+    const notes = page({
+      props: {
+        blades: [
+          {
+            title: "MID-PATCH UPDATES",
+            type: "characterChanges",
+            characters: [
+              {
+                changes: [
+                  change("DECEMBER 8TH", "<p>A planned balance patch.</p><h2>TRAITS</h2>"),
+                  change("2-COST UNITS", "<ul><li>Annie Shield: 325/375/525 AP → 300/350/475 AP</li></ul>"),
+                  change("DECEMBER 7TH", "<h2>BUG FIXES</h2><p>Bug fixes.</p>"),
+                  change("DECEMBER 2ND", "<ul><li>Mana: 40/180 → 50/180</li></ul>"),
+                ],
+              },
+            ],
+          },
+          { title: "CHAMPIONS", characters: [{ changes: [change("DECEMBER 9TH", "<p>Mana: 10 → 20</p>")] }] },
+        ],
+      },
+    });
+    const patch191: PatchArticle = { set: 19, minor: 1, publishedAt: Date.UTC(2026, 11, 1, 19), url: "19.1" };
+    expect(parseMidPatches(midPatchSection(nextData(notes)), patch191)).toEqual([
+      { letter: "b", since: Date.UTC(2026, 11, 2, 18) },
+      { letter: "d", since: Date.UTC(2026, 11, 8, 18) },
+    ]);
+  });
+
+  it("starts an update dated the release day no earlier than the patch", () => {
+    // 19.1 went live at 19:00 UTC; an update that day is taken to go out at 18:00.
+    const patch191: PatchArticle = { set: 19, minor: 1, publishedAt: Date.UTC(2026, 11, 1, 19), url: "19.1" };
+    const timeline = buildTimeline(
+      [patch191],
+      new Map([["19.1", [{ letter: "b", since: Date.UTC(2026, 11, 2, 18) }]]]),
+    );
+    expect(timeline.map((patch) => patch.label)).toEqual(["19.1", "19.1b"]);
+    expect(patchAt(timeline, 19, Date.UTC(2026, 11, 4))).toBe("19.1b");
+    expect([...supersededPatches(timeline)]).toEqual(["19.1"]);
+  });
+
   it("starts a patch at a single balance change", () => {
     const notes = page({
       props: {

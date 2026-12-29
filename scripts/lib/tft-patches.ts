@@ -100,8 +100,32 @@ const plainText = (html: string) =>
 const MID_PATCH_HEADING = /<h2[^>]*>(?:(?!<\/h2>)[\s\S])*mid-patch update(?:(?!<\/h2>)[\s\S])*<\/h2>/i;
 
 /**
+ * From Set 19 on, the updates are a block of their own rather than part of the article's HTML: a list of titled changes,
+ * where an update's date is the title of its first one ("DECEMBER 18TH", then "2-COST UNITS").
+ */
+interface MidPatchBlock {
+  title: string;
+  characters: { changes?: { title?: string; description?: { body?: string } }[] }[];
+}
+const isMidPatchBlock = (node: object): node is MidPatchBlock =>
+  "title" in node &&
+  typeof node.title === "string" &&
+  /mid-patch update/i.test(node.title) &&
+  "characters" in node &&
+  Array.isArray(node.characters);
+
+/** The block as the HTML older articles have. */
+const blockHtml = ({ title, characters }: MidPatchBlock) =>
+  [
+    `<h2>${title}</h2>`,
+    ...characters
+      .flatMap(({ changes }) => changes ?? [])
+      .map((change) => `<h3>${change.title ?? ""}</h3>${change.description?.body ?? ""}`),
+  ].join("");
+
+/**
  * The HTML of an article's mid-patch section: its heading (which may carry the update's date, "17.3 MAY 13TH MID-PATCH
- * UPDATE") up to the next top-level heading. Empty without one.
+ * UPDATE") up to the next top-level heading, or its mid-patch block. Empty without either.
  */
 export function midPatchSection(data: unknown): string {
   const sections: string[] = [];
@@ -113,7 +137,8 @@ export function midPatchSection(data: unknown): string {
       const end = rest.search(/<h2[\s>]/i);
       sections.push(heading[0] + (end === -1 ? rest : rest.slice(0, end)));
     } else if (node && typeof node === "object") {
-      for (const value of Object.values(node)) walk(value);
+      if (isMidPatchBlock(node)) sections.push(blockHtml(node));
+      else for (const value of Object.values(node)) walk(value);
     }
   };
   walk(data);
@@ -121,10 +146,10 @@ export function midPatchSection(data: unknown): string {
 }
 
 /**
- * A balance change in the notes: `Mana: 30/120 ⇒ 20/110`. One is enough to start a patch: a single emergency nerf
+ * A balance change in the notes: `Mana: 30/120 ⇒ 20/110`, with a plain → from Set 19 on. One is enough to start a patch: a single emergency nerf
  * still changes how what it touches plays, and bug and performance fix updates don't list any.
  */
-const BALANCE_CHANGE = /⇒/;
+const BALANCE_CHANGE = /[⇒→]/;
 
 /** The dated updates in a mid-patch section (each from a heading with its date), oldest first, with their text. */
 function midPatchEntries(section: string, article: PatchArticle): { since: number; text: string }[] {
@@ -183,9 +208,11 @@ export function buildTimeline(articles: PatchArticle[], midPatches: Map<string, 
     const label = `${article.set}.${article.minor}`;
     if (!midPatches.has(label)) continue;
     const notes = article.url;
-    timeline.push({ label, set: article.set, since: article.publishedAt + RELEASE_DELAY_MS, notes });
+    const release = article.publishedAt + RELEASE_DELAY_MS;
+    timeline.push({ label, set: article.set, since: release, notes });
     for (const { letter, since } of midPatches.get(label) ?? []) {
-      timeline.push({ label: `${label}${letter}`, set: article.set, since, notes });
+      // An update dated the release day can't precede it, though its estimated hour can (19.1b: 18:00, 19.1: 19:00).
+      timeline.push({ label: `${label}${letter}`, set: article.set, since: Math.max(since, release), notes });
     }
   }
   return timeline.sort((a, b) => a.since - b.since);
