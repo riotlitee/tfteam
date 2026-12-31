@@ -30,10 +30,10 @@ export default {
     { apiName: "DA_Taric19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Kayn19", hex: 22, items: ["TFT_Item_SteraksGage", "TFT_Item_UnstableConcoction"] },
-    { apiName: "DA_Olaf19", hex: 23 },
-    { apiName: "DA_Katarina19", hex: 24 },
-    { apiName: "DA_Taric19", hex: 25, items: ["TFT_Item_SpectralGauntlet"] },
+    { apiName: "DA_Kayn19", hex: 1, items: ["TFT_Item_SteraksGage", "TFT_Item_UnstableConcoction"] },
+    { apiName: "DA_Olaf19", hex: 2 },
+    { apiName: "DA_Katarina19", hex: 3 },
+    { apiName: "DA_Taric19", hex: 4, items: ["TFT_Item_SpectralGauntlet"] },
   ],
   augments: [
     "DA_Slammin",
@@ -51,7 +51,7 @@ export default {
     "Graves can also hold Hellfire Hatchet, Titanic Hydra and Death's Defiance.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-graves-juggs",

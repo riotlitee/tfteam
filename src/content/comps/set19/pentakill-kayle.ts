@@ -8,7 +8,7 @@ export default {
   playstyle: "Fast 8",
   difficulty: "Easy",
   summary:
-    "A level 8 comp that rolls for Kayle. Kayle (Jeweled Gauntlet, Void Staff and Red Buff) carries alongside Mordekaiser (Edge of Night, Guinsoo's Rageblade and Bloodthirster). The board runs 7 Pentakill, 3 Rock and 2 Arcanist.",
+    "A level 8 comp that rolls for Kayle. Kayle (Jeweled Gauntlet, Void Staff and Red Buff) carries. The board runs 7 Pentakill, 3 Rock and 2 Arcanist.",
   board: [
     {
       apiName: "DA_Yorick19",
@@ -21,7 +21,6 @@ export default {
     {
       apiName: "DA_Mordekaiser19",
       hex: 14,
-      carry: true,
       items: ["TFT_Item_GuardianAngel", "TFT_Item_GuinsoosRageblade", "TFT_Item_Bloodthirster"],
     },
     { apiName: "DA_Viego19", hex: 15, items: ["TFT_Item_ThiefsGloves"] },
@@ -34,10 +33,10 @@ export default {
     { apiName: "DA_Karthus19", hex: 23 },
   ],
   early: [
-    { apiName: "DA_Karthus19", hex: 22 },
-    { apiName: "DA_Gnar19", hex: 23, items: ["TFT_Item_GuinsoosRageblade"] },
-    { apiName: "DA_Olaf19", hex: 24 },
-    { apiName: "DA_Annie19", hex: 25 },
+    { apiName: "DA_Annie19", hex: 2 },
+    { apiName: "DA_Olaf19", hex: 3 },
+    { apiName: "DA_Karthus19", hex: 23 },
+    { apiName: "DA_Gnar19", hex: 24, items: ["TFT_Item_GuinsoosRageblade"] },
   ],
   augments: [
     "DA_SpeedyDoubleKill",
@@ -54,7 +53,7 @@ export default {
     "At level 9, add Zeri to the board.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-pentakayle",

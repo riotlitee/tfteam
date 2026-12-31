@@ -1,14 +1,14 @@
 import type { Comp } from "../../types";
 
 export default {
-  slug: "set19-bodyguard-evelynn",
-  name: "Bodyguard Evelynn",
+  slug: "set19-k-da-evelynn",
+  name: "K/DA Evelynn",
   set: 19,
   tier: "C",
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 1-cost reroll comp built around three-star Evelynn. Evelynn (Jeweled Gauntlet, Striker's Flail and Rabadon's Deathcap) carries alongside Seraphine (Void Staff, Morellonomicon and Spear of Shojin). The board runs 2 Bodyguard, 2 Juggernaut and 2 Prodigy.",
+    "A 1-cost reroll comp built around three-star Evelynn. Evelynn (Jeweled Gauntlet, Striker's Flail and Rabadon's Deathcap) carries. The board runs 6 K/DA, 2 Bodyguard and 2 Juggernaut.",
   board: [
     {
       apiName: "DA_Evelynn19",
@@ -31,16 +31,15 @@ export default {
       apiName: "DA_Seraphine19_Indie",
       hex: 22,
       star: 3,
-      carry: true,
       items: ["TFT_Item_StatikkShiv", "TFT_Item_Morellonomicon", "TFT_Item_SpearOfShojin"],
     },
     { apiName: "DA_Kaisa19", hex: 23 },
   ],
   early: [
-    { apiName: "DA_Seraphine19_Indie", hex: 22, carry: true },
-    { apiName: "DA_Lillia19", hex: 23 },
-    { apiName: "DA_Kennen19", hex: 24 },
-    { apiName: "DA_Neeko19", hex: 25, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
+    { apiName: "DA_Lillia19", hex: 2 },
+    { apiName: "DA_Kennen19", hex: 3 },
+    { apiName: "DA_Seraphine19_Indie", hex: 23 },
+    { apiName: "DA_Neeko19", hex: 24, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
   ],
   augments: [
     "DA_DeadlierCaps",
@@ -57,7 +56,7 @@ export default {
     "Seraphine can also hold K/DA Emblem.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-kda-reroll",

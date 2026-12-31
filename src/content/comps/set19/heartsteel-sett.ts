@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 1-cost reroll comp built around three-star Sett. Sett (Infinity Edge, Hand Of Justice and Striker's Flail) carries alongside Aphelios (Guinsoo's Rageblade, Last Whisper and Red Buff). The board runs 7 Heartsteel, 2 Bodyguard and 2 Manager.",
+    "A 1-cost reroll comp built around three-star Sett. Sett (Infinity Edge, Hand Of Justice and Striker's Flail) carries. The board runs 7 Heartsteel, 2 Bodyguard and 2 Manager.",
   board: [
     { apiName: "DA_KSante19", hex: 2 },
     { apiName: "DA_Kayn19", hex: 3 },
@@ -23,7 +23,6 @@ export default {
     {
       apiName: "DA_Aphelios19",
       hex: 26,
-      carry: true,
       items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_LastWhisper", "TFT_Item_RapidFireCannon"],
     },
     {
@@ -35,10 +34,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Elise19", hex: 22 },
-    { apiName: "DA_Sett19", hex: 23, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_UnstableConcoction"] },
-    { apiName: "DA_Kayn19", hex: 24 },
-    { apiName: "DA_Ezreal19", hex: 25 },
+    { apiName: "DA_Sett19", hex: 2, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_UnstableConcoction"] },
+    { apiName: "DA_Kayn19", hex: 3 },
+    { apiName: "DA_Elise19", hex: 4 },
+    { apiName: "DA_Ezreal19", hex: 24 },
   ],
   augments: [
     "DA_Sett19_HeroAugment",
@@ -56,7 +55,7 @@ export default {
     "Sett can also hold Infinity Edge, Silvermere Dawn and Blue Buff.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-punch-line-sett",

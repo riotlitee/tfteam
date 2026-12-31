@@ -8,7 +8,7 @@ export default {
   playstyle: "Fast 9",
   difficulty: "Hard",
   summary:
-    "A level 9 comp that caps its board around Sona. Sona (Blue Buff, Adaptive Helm and Guinsoo's Rageblade) carries alongside Rakan (Morellonomicon, Void Staff and Protector's Vow). The board runs 2 Arcanist, 2 Bodyguard and 2 Choreographer.",
+    "A level 9 comp that caps its board around Sona. Sona (Blue Buff, Adaptive Helm and Guinsoo's Rageblade) carries. The board runs 2 Arcanist, 2 Bodyguard and 2 Choreographer.",
   board: [
     { apiName: "DA_KSante19", hex: 0 },
     { apiName: "DA_Garen19", hex: 1 },
@@ -24,7 +24,6 @@ export default {
     {
       apiName: "DA_Rakan19",
       hex: 15,
-      carry: true,
       items: ["TFT_Item_Morellonomicon", "TFT_Item_StatikkShiv", "TFT_Item_FrozenHeart"],
     },
     { apiName: "DA_Mel19", hex: 25 },
@@ -36,10 +35,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Renekton19", hex: 22 },
-    { apiName: "DA_Zoe19", hex: 23 },
-    { apiName: "DA_Kobuko19", hex: 24 },
-    { apiName: "DA_Ziggs19", hex: 25, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_StatikkShiv"] },
+    { apiName: "DA_Renekton19", hex: 2 },
+    { apiName: "DA_Kobuko19", hex: 3 },
+    { apiName: "DA_Ziggs19", hex: 23, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_StatikkShiv"] },
+    { apiName: "DA_Zoe19", hex: 24 },
   ],
   augments: [
     "DA_MaxBuild",
@@ -55,7 +54,7 @@ export default {
     "At level 9, add Ahri and Nidalee to the board.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-sona-max-cap",

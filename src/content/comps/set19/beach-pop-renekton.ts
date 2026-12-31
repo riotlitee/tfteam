@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 2-cost reroll comp built around three-star Renekton. Renekton (Sterak's Gage, Infinity Edge and Hand Of Justice) carries alongside Ashe (Last Whisper, Red Buff and Guinsoo's Rageblade). The board runs 3 Swiftstriker, 3 Beach Pop and 2 Bodyguard.",
+    "A 2-cost reroll comp built around three-star Renekton. Renekton (Sterak's Gage, Infinity Edge and Hand Of Justice) carries. The board runs 2 EDM, 3 Swiftstriker and 3 Beach Pop.",
   board: [
     {
       apiName: "DA_KSante19",
@@ -29,17 +29,16 @@ export default {
       apiName: "DA_Ashe19",
       hex: 21,
       star: 3,
-      carry: true,
       items: ["TFT_Item_LastWhisper", "TFT_Item_RapidFireCannon", "TFT_Item_GuinsoosRageblade"],
     },
     { apiName: "DA_Jax19", hex: 22 },
     { apiName: "DA_Bard19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Renekton19", hex: 22, carry: true, items: ["TFT_Item_SteraksGage"] },
-    { apiName: "DA_Taric19", hex: 23, items: ["TFT_Item_GargoyleStoneplate", "TFT_Item_Crownguard"] },
-    { apiName: "DA_Sett19", hex: 24 },
-    { apiName: "DA_Ashe19", hex: 25, carry: true },
+    { apiName: "DA_Taric19", hex: 2, items: ["TFT_Item_GargoyleStoneplate", "TFT_Item_Crownguard"] },
+    { apiName: "DA_Sett19", hex: 3 },
+    { apiName: "DA_Renekton19", hex: 4, carry: true, items: ["TFT_Item_SteraksGage"] },
+    { apiName: "DA_Ashe19", hex: 24 },
   ],
   augments: [
     "DA_Renekton19_HeroAugment",
@@ -56,7 +55,7 @@ export default {
     "At level 9, add Zac to the board.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-lifeguard-on-duty-renekton",

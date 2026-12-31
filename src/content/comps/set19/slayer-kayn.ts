@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 1-cost reroll comp built around three-star Kayn. Kayn (Infinity Edge, Sterak's Gage and Hand Of Justice) carries alongside Katarina (Edge of Night, Jeweled Gauntlet and Hand Of Justice). The board runs 4 Slayer, 3 Heartsteel and 2 Bodyguard.",
+    "A 1-cost reroll comp built around three-star Kayn. Kayn (Infinity Edge, Sterak's Gage and Hand Of Justice) carries. The board runs 4 Slayer, 3 Heartsteel and 2 Bodyguard.",
   board: [
     {
       apiName: "DA_Kayn19",
@@ -27,7 +27,6 @@ export default {
       apiName: "DA_Katarina19",
       hex: 14,
       star: 3,
-      carry: true,
       items: ["TFT_Item_GuardianAngel", "TFT_Item_JeweledGauntlet", "TFT_Item_UnstableConcoction"],
     },
     { apiName: "DA_Nasus19", hex: 18 },
@@ -37,10 +36,10 @@ export default {
     { apiName: "DA_Camille19", hex: 23 },
   ],
   early: [
-    { apiName: "DA_Kayn19", hex: 22, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_SteraksGage"] },
-    { apiName: "DA_Katarina19", hex: 23, carry: true },
-    { apiName: "DA_Elise19", hex: 24 },
-    { apiName: "DA_Sett19", hex: 25 },
+    { apiName: "DA_Kayn19", hex: 1, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_SteraksGage"] },
+    { apiName: "DA_Katarina19", hex: 2 },
+    { apiName: "DA_Elise19", hex: 3 },
+    { apiName: "DA_Sett19", hex: 4 },
   ],
   augments: [
     "DA_EarlyLearnings",
@@ -59,7 +58,7 @@ export default {
     "Kayn can also hold Mittens, Gold Collector and Death's Defiance.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-kaynarina",

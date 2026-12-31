@@ -8,12 +8,11 @@ export default {
   playstyle: "Fast 8",
   difficulty: "Easy",
   summary:
-    "A level 8 comp that rolls for Ahri. Ahri (Spear of Shojin, Rabadon's Deathcap and Jeweled Gauntlet) carries alongside Garen (Gargoyle Stoneplate and 2× Sterak's Gage). The board runs 3 Jazz, 2 Bodyguard and 2 Choreographer.",
+    "A level 8 comp that rolls for Ahri. Ahri (Spear of Shojin, Rabadon's Deathcap and Jeweled Gauntlet) carries. The board runs 3 Jazz, 2 Bodyguard and 2 Choreographer.",
   board: [
     {
       apiName: "DA_Garen19",
       hex: 4,
-      carry: true,
       items: ["TFT_Item_GargoyleStoneplate", "TFT_Item_SteraksGage", "TFT_Item_SteraksGage"],
     },
     { apiName: "DA_Leona19", hex: 20 },
@@ -22,7 +21,11 @@ export default {
     { apiName: "DA_Galio19", hex: 23 },
     { apiName: "DA_KSante19", hex: 24 },
     { apiName: "DA_Smeech19", hex: 25 },
-    { apiName: "DA_Yuumi19", hex: 26, items: ["TFT_Item_StatikkShiv", "TFT_Item_Morellonomicon"] },
+    {
+      apiName: "DA_Yuumi19",
+      hex: 26,
+      items: ["TFT_Item_StatikkShiv", "TFT_Item_Morellonomicon", "TFT_Item_SpearOfShojin"],
+    },
     {
       apiName: "DA_19_Ahri",
       hex: 27,
@@ -31,10 +34,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Annie19", hex: 22 },
-    { apiName: "DA_Zoe19", hex: 23, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
-    { apiName: "DA_Taric19", hex: 24 },
-    { apiName: "DA_Renekton19", hex: 25 },
+    { apiName: "DA_Annie19", hex: 2 },
+    { apiName: "DA_Taric19", hex: 3 },
+    { apiName: "DA_Renekton19", hex: 4 },
+    { apiName: "DA_Zoe19", hex: 24, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
   ],
   augments: [
     "DA_GlassCannon_Gold",
@@ -49,9 +52,11 @@ export default {
   tips: [
     "On carousels and early slams, look for Jeweled Gauntlet, Gargoyle Stoneplate, Tear of the Goddess and Recurve Bow.",
     "At level 9, add Dr. Mundo to the board.",
+    "Ahri can also hold Dawncore, Eternal Pact and Manazane.",
+    "Yuumi can also hold Lich Bane.",
     "Favor economy and item augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-ahri-yuumi",

@@ -1,14 +1,14 @@
 import type { Comp } from "../../types";
 
 export default {
-  slug: "set19-bodyguard-akali-k-da",
-  name: "Bodyguard Akali (K/DA)",
+  slug: "set19-akali-k-da",
+  name: "Akali (K/DA)",
   set: 19,
   tier: "C",
   playstyle: "Fast 8",
   difficulty: "Easy",
   summary:
-    "A level 8 comp that rolls for Akali (K/DA). Akali (K/DA) (Edge of Night, Red Buff and Infinity Edge) carries alongside Ahri (Spear of Shojin, Jeweled Gauntlet and Void Staff). The board runs 2 Bodyguard and 2 Choreographer.",
+    "A level 8 comp that rolls for Akali (K/DA). Akali (K/DA) (Edge of Night, Red Buff and Infinity Edge) carries. The board runs 9 K/DA, 2 Bodyguard and 2 Choreographer.",
   board: [
     {
       apiName: "DA_Leona19",
@@ -27,7 +27,6 @@ export default {
     {
       apiName: "DA_19_Ahri",
       hex: 21,
-      carry: true,
       items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet", "TFT_Item_StatikkShiv"],
     },
     { apiName: "DA_Neeko19", hex: 22 },
@@ -35,10 +34,10 @@ export default {
     { apiName: "DA_Kaisa19", hex: 27, star: 3, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_RunaansHurricane"] },
   ],
   early: [
-    { apiName: "DA_Ekko19", hex: 22 },
-    { apiName: "DA_Neeko19", hex: 23, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
-    { apiName: "DA_Lillia19", hex: 24 },
-    { apiName: "DA_Gragas19", hex: 25 },
+    { apiName: "DA_Gragas19", hex: 2 },
+    { apiName: "DA_Lillia19", hex: 3 },
+    { apiName: "DA_Ekko19", hex: 4 },
+    { apiName: "DA_Neeko19", hex: 24, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
   ],
   augments: [
     "DA_19_KDACrown",
@@ -54,7 +53,7 @@ export default {
     "On carousels and early slams, look for Jeweled Gauntlet, Gargoyle Stoneplate, Tear of the Goddess and Recurve Bow.",
     "Favor economy and item augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-firestarter",

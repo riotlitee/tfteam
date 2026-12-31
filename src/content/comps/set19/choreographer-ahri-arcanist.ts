@@ -1,14 +1,14 @@
 import type { Comp } from "../../types";
 
 export default {
-  slug: "set19-choreographer-ahri-mel",
-  name: "Choreographer Ahri & Mel",
+  slug: "set19-choreographer-ahri-arcanist",
+  name: "Choreographer Ahri (Arcanist)",
   set: 19,
   tier: "C",
   playstyle: "Fast 8",
   difficulty: "Easy",
   summary:
-    "A level 8 comp that rolls for Ahri. Ahri (Spear of Shojin, Rabadon's Deathcap and Jeweled Gauntlet) carries alongside Mel (Void Staff, Morellonomicon and Spear of Shojin). The board runs 3 Choreographer, 2 Arcanist and 2 Bodyguard.",
+    "A level 8 comp that rolls for Ahri. Ahri (Spear of Shojin, Rabadon's Deathcap and Jeweled Gauntlet) carries. The board runs 3 Choreographer, 2 Arcanist and 2 Bodyguard.",
   board: [
     {
       apiName: "DA_Leona19",
@@ -30,15 +30,14 @@ export default {
     {
       apiName: "DA_Mel19",
       hex: 23,
-      carry: true,
       items: ["TFT_Item_StatikkShiv", "TFT_Item_Morellonomicon", "TFT_Item_SpearOfShojin"],
     },
   ],
   early: [
-    { apiName: "DA_Annie19", hex: 22 },
-    { apiName: "DA_Zoe19", hex: 23, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
-    { apiName: "DA_Taric19", hex: 24 },
-    { apiName: "DA_Renekton19", hex: 25 },
+    { apiName: "DA_Renekton19", hex: 2 },
+    { apiName: "DA_Taric19", hex: 3 },
+    { apiName: "DA_Annie19", hex: 4 },
+    { apiName: "DA_Zoe19", hex: 24, items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet"] },
   ],
   augments: [
     "DA_GlassCannon_Gold",
@@ -55,7 +54,7 @@ export default {
     "At level 9, add Syndra and Rakan to the board.",
     "Favor economy and item augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-foxtrot-ahri",

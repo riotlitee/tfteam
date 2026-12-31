@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 1-cost reroll comp built around three-star Elise. Elise (Jeweled Gauntlet, Hand Of Justice and Striker's Flail) carries alongside Gwen (Jeweled Gauntlet, Striker's Flail and Void Staff). The board runs 7 Ionic Spark, 3 Frontman and 2 Arcanist.",
+    "A 1-cost reroll comp built around three-star Elise. Elise (Jeweled Gauntlet, Hand Of Justice and Striker's Flail) carries. The board runs 7 Ionic Spark, 3 Frontman and 2 Arcanist.",
   board: [
     { apiName: "DA_Swain19", hex: 0 },
     {
@@ -27,7 +27,6 @@ export default {
     {
       apiName: "DA_Gwen19",
       hex: 12,
-      carry: true,
       items: ["TFT_Item_JeweledGauntlet", "TFT_Item_PowerGauntlet", "TFT_Item_StatikkShiv"],
     },
     { apiName: "DA_Aurora19", hex: 13, items: ["TFT_Item_Morellonomicon", "TFT_Item_SpearOfShojin"] },
@@ -35,10 +34,10 @@ export default {
     { apiName: "DA_Jinx19", hex: 20, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_InfinityEdge"] },
   ],
   early: [
-    { apiName: "DA_Annie19", hex: 22 },
-    { apiName: "DA_Yunara19", hex: 23 },
-    { apiName: "DA_Sett19", hex: 24 },
-    { apiName: "DA_Elise19", hex: 25, carry: true, items: ["TFT_Item_JeweledGauntlet", "TFT_Item_UnstableConcoction"] },
+    { apiName: "DA_Elise19", hex: 2, carry: true, items: ["TFT_Item_JeweledGauntlet", "TFT_Item_UnstableConcoction"] },
+    { apiName: "DA_Sett19", hex: 3 },
+    { apiName: "DA_Annie19", hex: 4 },
+    { apiName: "DA_Yunara19", hex: 24 },
   ],
   augments: [
     "DA_Elise19_HeroAugment",
@@ -55,7 +54,7 @@ export default {
     "At level 9, add Nunu & Willump to the board.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-bite-marks-elise",

@@ -15,10 +15,14 @@ export default {
       hex: 4,
       items: ["TFT_Item_Redemption", "TFT_Item_Crownguard", "TFT_Item_GargoyleStoneplate"],
     },
-    { apiName: "DA_KSante19", hex: 15 },
+    { apiName: "DA_KSante19", hex: 10 },
+    { apiName: "DA_Galio19", hex: 15 },
     { apiName: "DA_Nasus19", hex: 16 },
-    { apiName: "DA_Vladimir19", hex: 17, items: ["TFT_Item_BlueBuff", "TFT_Item_Morellonomicon"] },
-    { apiName: "DA_Galio19", hex: 18 },
+    {
+      apiName: "DA_Vladimir19",
+      hex: 17,
+      items: ["TFT_Item_BlueBuff", "TFT_Item_Morellonomicon", "TFT_Item_StatikkShiv"],
+    },
     { apiName: "DA_Mel19", hex: 21 },
     { apiName: "DA_Lucian19", hex: 25 },
     {
@@ -29,10 +33,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Samira19", hex: 22, items: ["TFT_Item_InfinityEdge", "TFT_Item_LastWhisper"] },
-    { apiName: "DA_RenataGlasc19", hex: 23 },
-    { apiName: "DA_Lillia19", hex: 24 },
-    { apiName: "DA_Nasus19", hex: 25, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Nasus19", hex: 2, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Lillia19", hex: 3 },
+    { apiName: "DA_Samira19", hex: 23, items: ["TFT_Item_InfinityEdge", "TFT_Item_LastWhisper"] },
+    { apiName: "DA_RenataGlasc19", hex: 24 },
   ],
   augments: [
     "DA_SwordSmith1",
@@ -49,7 +53,7 @@ export default {
     "Jhin can also hold Gold Collector, Fishbones and Hitmaker Emblem.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-jhin-flex",

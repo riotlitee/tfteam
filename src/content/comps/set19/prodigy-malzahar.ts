@@ -31,15 +31,15 @@ export default {
     },
   ],
   early: [
+    { apiName: "DA_Lillia19", hex: 2, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Kennen19", hex: 3 },
     {
       apiName: "DA_Malzahar19",
-      hex: 22,
+      hex: 23,
       carry: true,
       items: ["TFT_Item_RabadonsDeathcap", "TFT_Item_JeweledGauntlet"],
     },
-    { apiName: "DA_Neeko19", hex: 23 },
-    { apiName: "DA_Kennen19", hex: 24 },
-    { apiName: "DA_Lillia19", hex: 25, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Neeko19", hex: 24 },
   ],
   augments: [
     "DA_StaffSmith1",
@@ -53,12 +53,12 @@ export default {
   ],
   tips: [
     "On carousels and early slams, look for Gargoyle Stoneplate, Rabadon's Deathcap, Jeweled Gauntlet and Needlessly Large Rod.",
-    "At level 9, add Baron Nashor, Leona and Leona to the board.",
-    "Amumu can also hold Prodigy Emblem.",
+    "At level 9, add Leona, Leona and Baron Nashor to the board.",
+    "Amumu can also hold Prodigy Emblem and Horizon Focus.",
     "Malzahar can also hold Eternal Pact.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-malzahar-prodigy",

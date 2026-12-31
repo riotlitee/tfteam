@@ -8,7 +8,7 @@ export default {
   playstyle: "Fast 8",
   difficulty: "Medium",
   summary:
-    "A level 8 comp that rolls for Yuumi. Yuumi (Archangel's Staff, Blue Buff and Hextech Gunblade) carries alongside Taliyah (Spear of Shojin, Jeweled Gauntlet and Striker's Flail). The board runs 6 Juggernaut, 3 Beach Pop and 2 Encore.",
+    "A level 8 comp that rolls for Yuumi. Yuumi (Archangel's Staff, Blue Buff and Hextech Gunblade) carries. The board runs 6 Juggernaut, 3 Beach Pop and 2 Encore.",
   board: [
     { apiName: "DA_Yorick19", hex: 3 },
     {
@@ -22,7 +22,6 @@ export default {
     {
       apiName: "DA_Taliyah19",
       hex: 18,
-      carry: true,
       items: ["TFT_Item_SpearOfShojin", "TFT_Item_JeweledGauntlet", "TFT_Item_PowerGauntlet"],
     },
     { apiName: "DA_Ekko19", hex: 21 },
@@ -34,10 +33,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Renekton19", hex: 22 },
-    { apiName: "DA_Zoe19", hex: 23, items: ["TFT_Item_BlueBuff", "TFT_Item_ArchangelsStaff"] },
-    { apiName: "DA_Taric19", hex: 24 },
-    { apiName: "DA_Annie19", hex: 25 },
+    { apiName: "DA_Annie19", hex: 2 },
+    { apiName: "DA_Taric19", hex: 3 },
+    { apiName: "DA_Renekton19", hex: 4 },
+    { apiName: "DA_Zoe19", hex: 24, items: ["TFT_Item_BlueBuff", "TFT_Item_ArchangelsStaff"] },
   ],
   augments: [
     "DA_BoxingLessons",
@@ -55,7 +54,7 @@ export default {
     "Yuumi can also hold Blighting Jewel and Lich Bane.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-ap-juggs-yuumi",

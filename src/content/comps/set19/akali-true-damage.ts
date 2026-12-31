@@ -8,12 +8,11 @@ export default {
   playstyle: "Fast 8",
   difficulty: "Hard",
   summary:
-    "A level 8 comp that rolls for Akali (True Damage). Akali (True Damage) (Jeweled Gauntlet and Hand Of Justice) carries alongside Yasuo (Infinity Edge, Sterak's Gage and Bloodthirster). The board runs 5 True Damage, 2 Juggernaut and 2 Renegade.",
+    "A level 8 comp that rolls for Akali (True Damage). Akali (True Damage) (Jeweled Gauntlet and Hand Of Justice) carries. The board runs 5 True Damage, 2 Juggernaut and 2 Renegade.",
   board: [
     {
       apiName: "DA_Yasuo19",
       hex: 0,
-      carry: true,
       items: ["TFT_Item_InfinityEdge", "TFT_Item_SteraksGage", "TFT_Item_Bloodthirster"],
     },
     {
@@ -34,10 +33,10 @@ export default {
     { apiName: "DA_Qiyana19", hex: 13 },
   ],
   early: [
-    { apiName: "DA_Lillia19", hex: 22 },
-    { apiName: "DA_Ekko19", hex: 23 },
-    { apiName: "DA_Kennen19", hex: 24 },
-    { apiName: "DA_Qiyana19", hex: 25 },
+    { apiName: "DA_Lillia19", hex: 1 },
+    { apiName: "DA_Ekko19", hex: 2 },
+    { apiName: "DA_Kennen19", hex: 3 },
+    { apiName: "DA_Qiyana19", hex: 4 },
   ],
   augments: [
     "DA_BoxingLessons",
@@ -51,7 +50,7 @@ export default {
     "On carousels and early slams, look for B.F. Sword, Giant's Belt, Sparring Gloves and Chain Vest.",
     "Favor economy and item augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-gu-damage",

@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Medium",
   summary:
-    "A 2-cost reroll comp built around three-star Ezreal. Ezreal (Infinity Edge, Blue Buff and Striker's Flail) carries alongside Lucian (Spear of Shojin, Red Buff and Last Whisper). The board runs 4 Encore, 3 Heartsteel and 2 Bodyguard.",
+    "A 2-cost reroll comp built around three-star Ezreal. Ezreal (Infinity Edge, Blue Buff and Striker's Flail) carries. The board runs 4 Encore, 3 Heartsteel and 2 Bodyguard.",
   board: [
     {
       apiName: "DA_Nasus19",
@@ -30,17 +30,16 @@ export default {
       apiName: "DA_Lucian19",
       hex: 22,
       star: 3,
-      carry: true,
       items: ["TFT_Item_SpearOfShojin", "TFT_Item_RapidFireCannon", "TFT_Item_LastWhisper"],
     },
     { apiName: "DA_Jhin19", hex: 26 },
     { apiName: "DA_Yuumi19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Ezreal19", hex: 22, carry: true, items: ["TFT_Item_BlueBuff", "TFT_Item_InfinityEdge"] },
-    { apiName: "DA_Kayn19", hex: 23 },
-    { apiName: "DA_Elise19", hex: 24 },
-    { apiName: "DA_Sett19", hex: 25 },
+    { apiName: "DA_Kayn19", hex: 2 },
+    { apiName: "DA_Elise19", hex: 3 },
+    { apiName: "DA_Sett19", hex: 4 },
+    { apiName: "DA_Ezreal19", hex: 24, carry: true, items: ["TFT_Item_BlueBuff", "TFT_Item_InfinityEdge"] },
   ],
   augments: [
     "DA_CarveAPath",
@@ -57,7 +56,7 @@ export default {
     "Ezreal can also hold Gold Collector, Dawncore and Silvermere Dawn.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-lucian-ez",
