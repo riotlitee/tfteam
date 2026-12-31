@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Medium",
   summary:
-    "A 2-cost reroll comp built around three-star Qiyana. Qiyana (Hand Of Justice, Edge of Night and Deathblade) carries alongside Evelynn (Jeweled Gauntlet, Rabadon's Deathcap and Hand Of Justice). The board runs 4 Renegade, 3 True Damage and 2 Bodyguard.",
+    "A 2-cost reroll comp built around three-star Qiyana. Qiyana (Hand Of Justice, Edge of Night and Deathblade) carries. The board runs 4 Renegade, 3 K/DA and 3 True Damage.",
   board: [
     {
       apiName: "DA_Qiyana19",
@@ -29,7 +29,6 @@ export default {
       apiName: "DA_Evelynn19",
       hex: 14,
       star: 3,
-      carry: true,
       items: ["TFT_Item_JeweledGauntlet", "TFT_Item_RabadonsDeathcap", "TFT_Item_UnstableConcoction"],
     },
     { apiName: "DA_Graves19", hex: 21, items: ["TFT_Item_ThiefsGloves"] },
@@ -37,10 +36,10 @@ export default {
     { apiName: "DA_Leona19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Evelynn19", hex: 22, carry: true },
-    { apiName: "DA_Qiyana19", hex: 23, carry: true, items: ["TFT_Item_UnstableConcoction", "TFT_Item_GuardianAngel"] },
-    { apiName: "DA_Kennen19", hex: 24 },
-    { apiName: "DA_Ekko19", hex: 25 },
+    { apiName: "DA_Evelynn19", hex: 1 },
+    { apiName: "DA_Qiyana19", hex: 2, carry: true, items: ["TFT_Item_UnstableConcoction", "TFT_Item_GuardianAngel"] },
+    { apiName: "DA_Kennen19", hex: 3 },
+    { apiName: "DA_Ekko19", hex: 4 },
   ],
   augments: [
     "DA_Renegade19_HighRolling",
@@ -55,11 +54,11 @@ export default {
   tips: [
     "On carousels and early slams, look for Hand Of Justice, Sparring Gloves, B.F. Sword and Chain Vest.",
     "At level 9, add K'Sante, Akali (True Damage) and Pyke to the board.",
-    "Qiyana can also hold K/DA Emblem.",
-    "Qiyana can also hold Gold Collector, Fishbones and Silvermere Dawn.",
+    "Qiyana can also hold Gold Collector, Silvermere Dawn and K/DA Emblem.",
+    "Evelynn can also hold Dawncore, Manazane and Lich Bane.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-samira-qiyana",

@@ -8,7 +8,7 @@ export default {
   playstyle: "Fast 8",
   difficulty: "Medium",
   summary:
-    "A level 8 comp that rolls for Vayne. Vayne (Guinsoo's Rageblade, Kraken's Fury and Last Whisper) carries alongside Graves (Sterak's Gage, Hand Of Justice and Striker's Flail). The board runs 4 Juggernaut, 3 Beach Pop and 3 Pentakill.",
+    "A level 8 comp that rolls for Vayne. Vayne (Guinsoo's Rageblade, Kraken's Fury and Last Whisper) carries. The board runs 4 Juggernaut, 3 Beach Pop and 3 Pentakill.",
   board: [
     { apiName: "DA_Yorick19", hex: 4 },
     { apiName: "DA_Zac19", hex: 5, items: ["TFT_Item_FrozenHeart", "TFT_Item_GargoyleStoneplate", "TFT_Item_RedBuff"] },
@@ -18,7 +18,6 @@ export default {
     {
       apiName: "DA_Graves19",
       hex: 19,
-      carry: true,
       items: ["TFT_Item_SteraksGage", "TFT_Item_UnstableConcoction", "TFT_Item_PowerGauntlet"],
     },
     { apiName: "DA_Gnar19", hex: 21 },
@@ -30,10 +29,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Karthus19", hex: 22 },
-    { apiName: "DA_Taric19", hex: 23 },
-    { apiName: "DA_Olaf19", hex: 24 },
-    { apiName: "DA_Gnar19", hex: 25, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_RunaansHurricane"] },
+    { apiName: "DA_Taric19", hex: 2 },
+    { apiName: "DA_Olaf19", hex: 3 },
+    { apiName: "DA_Karthus19", hex: 23 },
+    { apiName: "DA_Gnar19", hex: 24, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_RunaansHurricane"] },
   ],
   augments: [
     "DA_GildedSteel",
@@ -52,7 +51,7 @@ export default {
     "Graves can also hold Hellfire Hatchet, Titanic Hydra and Wit's End.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-vayne-graves",

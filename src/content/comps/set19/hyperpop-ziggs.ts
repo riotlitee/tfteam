@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 1-cost reroll comp built around three-star Ziggs. Ziggs (Guinsoo's Rageblade, Jeweled Gauntlet and Striker's Flail) carries alongside Seraphine (Void Staff, Morellonomicon and Spear of Shojin). The board runs 5 Hyperpop, 2 Arcanist and 2 Frontman.",
+    "A 1-cost reroll comp built around three-star Ziggs. Ziggs (Guinsoo's Rageblade, Jeweled Gauntlet and Striker's Flail) carries. The board runs 5 Hyperpop, 2 Arcanist and 2 Frontman.",
   board: [
     {
       apiName: "DA_Kobuko19",
@@ -28,7 +28,6 @@ export default {
       apiName: "DA_Seraphine19_Indie",
       hex: 22,
       star: 3,
-      carry: true,
       items: ["TFT_Item_StatikkShiv", "TFT_Item_Morellonomicon", "TFT_Item_SpearOfShojin"],
     },
     { apiName: "DA_Teemo19", hex: 23 },
@@ -36,10 +35,10 @@ export default {
     { apiName: "DA_Tristana19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Seraphine19_Indie", hex: 22, carry: true },
-    { apiName: "DA_Kobuko19", hex: 23, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Kobuko19", hex: 3, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Lulu19", hex: 23 },
     { apiName: "DA_Ziggs19", hex: 24, carry: true, items: ["TFT_Item_GuinsoosRageblade"] },
-    { apiName: "DA_Lulu19", hex: 25 },
+    { apiName: "DA_Seraphine19_Indie", hex: 25 },
   ],
   augments: [
     "DA_Glitterbomb19_RerollExe",
@@ -55,7 +54,7 @@ export default {
     "On carousels and early slams, look for Gargoyle Stoneplate, Guinsoo's Rageblade, Needlessly Large Rod and Sparring Gloves.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-hyperpop-reroll",

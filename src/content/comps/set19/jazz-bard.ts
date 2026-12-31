@@ -30,10 +30,10 @@ export default {
     { apiName: "DA_Mel19", hex: 23, items: ["TFT_Item_Morellonomicon", "TFT_Item_StatikkShiv"] },
   ],
   early: [
-    { apiName: "DA_Bard19", hex: 22, carry: true, items: ["TFT_Item_JeweledGauntlet", "TFT_Item_Leviathan"] },
-    { apiName: "DA_Yunara19", hex: 23 },
-    { apiName: "DA_Sett19", hex: 24 },
-    { apiName: "DA_Elise19", hex: 25, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Elise19", hex: 2, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Sett19", hex: 3 },
+    { apiName: "DA_Bard19", hex: 23, carry: true, items: ["TFT_Item_JeweledGauntlet", "TFT_Item_Leviathan"] },
+    { apiName: "DA_Yunara19", hex: 24 },
   ],
   augments: [
     "DA_LegionOfThrees",
@@ -50,7 +50,7 @@ export default {
     "At level 9, add Vi to the board.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-sad-sax",

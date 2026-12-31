@@ -29,10 +29,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Ezreal19", hex: 22 },
-    { apiName: "DA_Sett19", hex: 23 },
-    { apiName: "DA_Elise19", hex: 24 },
-    { apiName: "DA_Kayn19", hex: 25, items: ["TFT_Item_InfinityEdge", "TFT_Item_GuinsoosRageblade"] },
+    { apiName: "DA_Sett19", hex: 2 },
+    { apiName: "DA_Elise19", hex: 3 },
+    { apiName: "DA_Kayn19", hex: 4, items: ["TFT_Item_InfinityEdge", "TFT_Item_GuinsoosRageblade"] },
+    { apiName: "DA_Ezreal19", hex: 24 },
   ],
   augments: [
     "DA_Augment19_Heartsteel_BigSolo",
@@ -46,11 +46,12 @@ export default {
   ],
   tips: [
     "On carousels and early slams, look for Guinsoo's Rageblade, Sparring Gloves, Giant's Belt and Chain Vest.",
+    "At level 9, add Shyvana to the board.",
     "Leona can also hold Frontman Emblem.",
-    "Aphelios can also hold Gold Collector.",
+    "Aphelios can also hold Gold Collector and Slayer Emblem.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-heartsteel",

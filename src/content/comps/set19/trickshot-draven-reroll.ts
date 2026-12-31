@@ -1,14 +1,14 @@
 import type { Comp } from "../../types";
 
 export default {
-  slug: "set19-trickshot-draven-viego",
-  name: "Trickshot Draven & Viego",
+  slug: "set19-trickshot-draven-reroll",
+  name: "Trickshot Draven (Reroll)",
   set: 19,
   tier: "B",
   playstyle: "Reroll",
   difficulty: "Medium",
   summary:
-    "A 3-cost reroll comp built around three-star Draven. Draven (Blue Buff, Last Whisper and Infinity Edge) carries alongside Viego (Infinity Edge, Sterak's Gage and Edge of Night). The board runs 4 Trickshot, 3 Pentakill and 2 Illbeats.",
+    "A 3-cost reroll comp built around three-star Draven. Draven (Blue Buff, Last Whisper and Infinity Edge) carries. The board runs 4 Trickshot, 3 Pentakill and 2 Illbeats.",
   board: [
     {
       apiName: "DA_Braum19",
@@ -22,7 +22,6 @@ export default {
       apiName: "DA_Viego19",
       hex: 20,
       star: 3,
-      carry: true,
       items: ["TFT_Item_InfinityEdge", "TFT_Item_SteraksGage", "TFT_Item_GuardianAngel"],
     },
     { apiName: "DA_Gnar19", hex: 21 },
@@ -37,10 +36,10 @@ export default {
     { apiName: "DA_TwistedFate19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Viego19", hex: 22, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_BlueBuff"] },
-    { apiName: "DA_Taric19", hex: 23 },
+    { apiName: "DA_Olaf19", hex: 2, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Taric19", hex: 3 },
+    { apiName: "DA_Viego19", hex: 4, items: ["TFT_Item_InfinityEdge", "TFT_Item_BlueBuff"] },
     { apiName: "DA_Gnar19", hex: 24 },
-    { apiName: "DA_Olaf19", hex: 25, items: ["TFT_Item_GargoyleStoneplate"] },
   ],
   augments: [
     "DA_SwordSmith1",
@@ -59,7 +58,7 @@ export default {
     "Draven can also hold Silvermere Dawn and Blue Buff.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-draven-viego",

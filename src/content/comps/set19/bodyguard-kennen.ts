@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 1-cost reroll comp built around three-star Kennen. Kennen (Jeweled Gauntlet, Hand Of Justice and Striker's Flail) carries alongside Akali (True Damage) (Morellonomicon, Ionic Spark and Edge of Night). The board runs 6 Bodyguard, 3 True Damage and 1 Heartsteel.",
+    "A 1-cost reroll comp built around three-star Kennen. Kennen (Jeweled Gauntlet, Hand Of Justice and Striker's Flail) carries. The board runs 6 Bodyguard, 3 True Damage and 1 Heartsteel.",
   board: [
     {
       apiName: "DA_Kennen19",
@@ -25,7 +25,6 @@ export default {
     {
       apiName: "DA_Akali_TrueDamage19",
       hex: 7,
-      carry: true,
       items: ["TFT_Item_Morellonomicon", "TFT_Item_IonicSpark", "TFT_Item_GuardianAngel"],
     },
     { apiName: "DA_Jax19", hex: 17 },
@@ -35,15 +34,10 @@ export default {
     { apiName: "DA_KSante19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Lillia19", hex: 22 },
-    { apiName: "DA_Qiyana19", hex: 23 },
-    {
-      apiName: "DA_Kennen19",
-      hex: 24,
-      carry: true,
-      items: ["TFT_Item_JeweledGauntlet", "TFT_Item_UnstableConcoction"],
-    },
-    { apiName: "DA_Ekko19", hex: 25 },
+    { apiName: "DA_Lillia19", hex: 1 },
+    { apiName: "DA_Qiyana19", hex: 2 },
+    { apiName: "DA_Kennen19", hex: 3, carry: true, items: ["TFT_Item_JeweledGauntlet", "TFT_Item_UnstableConcoction"] },
+    { apiName: "DA_Ekko19", hex: 4 },
   ],
   augments: [
     "DA_Kennen19_HeroAugment",
@@ -61,7 +55,7 @@ export default {
     "Kennen can also hold Dawncore, Luden's Tempest and Seeker's Armguard.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-hes-electric-kennen",

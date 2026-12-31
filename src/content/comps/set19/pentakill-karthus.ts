@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 2-cost reroll comp built around three-star Karthus. Karthus (Spear of Shojin, Striker's Flail and Jeweled Gauntlet) carries alongside Seraphine (Void Staff, Spear of Shojin and Morellonomicon). The board runs 6 Juggernaut, 3 Pentakill and 2 Arcanist.",
+    "A 2-cost reroll comp built around three-star Karthus. Karthus (Spear of Shojin, Striker's Flail and Jeweled Gauntlet) carries. The board runs 6 Juggernaut, 3 Pentakill and 2 Arcanist.",
   board: [
     { apiName: "DA_Olaf19", hex: 0 },
     { apiName: "DA_Braum19", hex: 1 },
@@ -25,7 +25,6 @@ export default {
       apiName: "DA_Seraphine19_Indie",
       hex: 26,
       star: 3,
-      carry: true,
       items: ["TFT_Item_StatikkShiv", "TFT_Item_SpearOfShojin", "TFT_Item_Morellonomicon"],
     },
     {
@@ -37,10 +36,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Seraphine19_Indie", hex: 22, carry: true },
-    { apiName: "DA_Olaf19", hex: 23 },
+    { apiName: "DA_Olaf19", hex: 3 },
+    { apiName: "DA_Karthus19", hex: 23, carry: true },
     { apiName: "DA_Gnar19", hex: 24 },
-    { apiName: "DA_Karthus19", hex: 25, carry: true },
+    { apiName: "DA_Seraphine19_Indie", hex: 25 },
   ],
   augments: [
     "DA_Staffsmith",
@@ -58,7 +57,7 @@ export default {
     "Karthus can also hold Luden's Tempest, Manazane and Eternal Pact.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-jugg-karthus",

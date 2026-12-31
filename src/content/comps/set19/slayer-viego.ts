@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Medium",
   summary:
-    "A 3-cost reroll comp built around three-star Viego. Viego (Edge of Night, Infinity Edge and Hand Of Justice) carries alongside Briar (Sterak's Gage, Bloodthirster and Titan's Resolve). The board runs 6 Slayer, 2 Choreographer and 2 Heartsteel.",
+    "A 3-cost reroll comp built around three-star Viego. Viego (Edge of Night, Infinity Edge and Hand Of Justice) carries. The board runs 6 Slayer, 2 Choreographer and 2 Heartsteel.",
   board: [
     {
       apiName: "DA_Amumu19",
@@ -25,7 +25,6 @@ export default {
       apiName: "DA_Briar19",
       hex: 26,
       star: 3,
-      carry: true,
       items: ["TFT_Item_SteraksGage", "TFT_Item_Bloodthirster", "TFT_Item_TitansResolve"],
     },
     {
@@ -37,10 +36,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Viego19", hex: 22, carry: true },
-    { apiName: "DA_Kayn19", hex: 23 },
-    { apiName: "DA_Elise19", hex: 24 },
-    { apiName: "DA_Sett19", hex: 25 },
+    { apiName: "DA_Viego19", hex: 1, carry: true },
+    { apiName: "DA_Kayn19", hex: 2 },
+    { apiName: "DA_Elise19", hex: 3 },
+    { apiName: "DA_Sett19", hex: 4 },
   ],
   augments: [
     "DA_FocusedFire",
@@ -59,7 +58,7 @@ export default {
     "Viego can also hold Rapid Firecannon, Zhonya's Paradox and Mittens.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-slayer-viego",

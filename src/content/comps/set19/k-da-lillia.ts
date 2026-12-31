@@ -1,14 +1,14 @@
 import type { Comp } from "../../types";
 
 export default {
-  slug: "set19-bodyguard-lillia",
-  name: "Bodyguard Lillia",
+  slug: "set19-k-da-lillia",
+  name: "K/DA Lillia",
   set: 19,
   tier: "X",
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 1-cost reroll comp built around three-star Lillia. Lillia (Bloodthirster, Titan's Resolve and Archangel's Staff) carries alongside Seraphine (Void Staff, Morellonomicon and K/DA Emblem). The board runs 2 Bodyguard, 2 Juggernaut and 2 Prodigy.",
+    "A 1-cost reroll comp built around three-star Lillia. Lillia (Bloodthirster, Titan's Resolve and Archangel's Staff) carries. The board runs 7 K/DA, 2 Bodyguard and 2 Juggernaut.",
   board: [
     {
       apiName: "DA_Lillia19",
@@ -31,21 +31,20 @@ export default {
       apiName: "DA_Seraphine19_Indie",
       hex: 22,
       star: 3,
-      carry: true,
       items: ["TFT_Item_StatikkShiv", "TFT_Item_Morellonomicon", "DA_KDA19_Emblem"],
     },
     { apiName: "DA_19_Ahri", hex: 23 },
   ],
   early: [
-    { apiName: "DA_Kennen19", hex: 22 },
-    { apiName: "DA_Neeko19", hex: 23 },
+    { apiName: "DA_Kennen19", hex: 2 },
     {
       apiName: "DA_Lillia19",
-      hex: 24,
+      hex: 3,
       carry: true,
       items: ["TFT_Item_ArchangelsStaff", "TFT_Item_Bloodthirster", "TFT_Item_TitansResolve"],
     },
-    { apiName: "DA_Seraphine19_Indie", hex: 25, carry: true },
+    { apiName: "DA_Seraphine19_Indie", hex: 23 },
+    { apiName: "DA_Neeko19", hex: 24 },
   ],
   augments: [
     "DA_Lillia19_HeroAugment",
@@ -62,7 +61,7 @@ export default {
     "At level 9, add Akali (K/DA) to the board.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-dancin-n-prancin-lillia",

@@ -30,10 +30,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Karthus19", hex: 22 },
-    { apiName: "DA_Olaf19", hex: 23, carry: true },
+    { apiName: "DA_Annie19", hex: 2 },
+    { apiName: "DA_Olaf19", hex: 3, carry: true },
+    { apiName: "DA_Karthus19", hex: 23 },
     { apiName: "DA_Gnar19", hex: 24 },
-    { apiName: "DA_Annie19", hex: 25 },
   ],
   augments: [
     "DA_Olaf19_HeroAugment",
@@ -50,7 +50,7 @@ export default {
     "At level 9, add Graves to the board.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-axe-crescendo-olaf",

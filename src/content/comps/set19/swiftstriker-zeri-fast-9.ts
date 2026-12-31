@@ -1,14 +1,14 @@
 import type { Comp } from "../../types";
 
 export default {
-  slug: "set19-swiftstriker-zeri-vladimir",
-  name: "Swiftstriker Zeri & Vladimir",
+  slug: "set19-swiftstriker-zeri-fast-9",
+  name: "Swiftstriker Zeri (Fast 9)",
   set: 19,
   tier: "B",
   playstyle: "Fast 9",
   difficulty: "Hard",
   summary:
-    "A level 9 comp that caps its board around Zeri. Zeri (Spear of Shojin, Infinity Edge and Last Whisper) carries alongside Vladimir (Blue Buff, Morellonomicon and Jeweled Gauntlet). The board runs 3 Jazz, 2 Arcanist and 2 Bodyguard.",
+    "A level 9 comp that caps its board around Zeri. Zeri (Spear of Shojin, Infinity Edge and Last Whisper) carries. The board runs 3 Jazz, 2 Arcanist and 2 Bodyguard.",
   board: [
     {
       apiName: "DA_Rell19",
@@ -23,7 +23,6 @@ export default {
     {
       apiName: "DA_Vladimir19",
       hex: 17,
-      carry: true,
       items: ["TFT_Item_BlueBuff", "TFT_Item_Morellonomicon", "TFT_Item_JeweledGauntlet"],
     },
     {
@@ -35,10 +34,10 @@ export default {
     { apiName: "DA_Bard19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Renekton19", hex: 22 },
-    { apiName: "DA_Zoe19", hex: 23, items: ["TFT_Item_BlueBuff", "TFT_Item_JeweledGauntlet"] },
-    { apiName: "DA_Taric19", hex: 24 },
-    { apiName: "DA_Annie19", hex: 25 },
+    { apiName: "DA_Annie19", hex: 2 },
+    { apiName: "DA_Taric19", hex: 3 },
+    { apiName: "DA_Renekton19", hex: 4 },
+    { apiName: "DA_Zoe19", hex: 24, items: ["TFT_Item_BlueBuff", "TFT_Item_JeweledGauntlet"] },
   ],
   augments: [
     "DA_CarveAPath",
@@ -56,9 +55,9 @@ export default {
     "Zeri can also hold 2× Spear of Shojin and Infinity Edge.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
-    url: "https://tftacademy.com/tierlist/comps/set-19-vlad-romance",
+    url: "https://tftacademy.com/tierlist/comps/set-19-goth-vladdies",
   },
 } satisfies Comp;

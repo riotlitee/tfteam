@@ -4,11 +4,11 @@ export default {
   slug: "set19-trickshot-draven",
   name: "Trickshot Draven",
   set: 19,
-  tier: "A",
+  tier: "S",
   playstyle: "Reroll",
   difficulty: "Medium",
   summary:
-    "A 3-cost reroll comp built around three-star Draven. Draven (Infinity Edge, Spear of Shojin and Deathblade) carries alongside Kai'Sa (Guinsoo's Rageblade, Kraken's Fury and Last Whisper). The board runs 4 Trickshot, 3 Illbeats and 3 Rock.",
+    "A 3-cost reroll comp built around three-star Draven. Draven (Infinity Edge, Spear of Shojin and Deathblade) carries. The board runs 4 Trickshot, 3 Illbeats and 3 Rock.",
   board: [
     { apiName: "DA_Illaoi19", hex: 1 },
     { apiName: "DA_Swain19", hex: 2 },
@@ -24,7 +24,6 @@ export default {
       apiName: "DA_Kaisa19",
       hex: 25,
       star: 3,
-      carry: true,
       items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_RunaansHurricane", "TFT_Item_LastWhisper"],
     },
     {
@@ -37,10 +36,10 @@ export default {
     { apiName: "DA_TwistedFate19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Draven19", hex: 22, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_SpearOfShojin"] },
-    { apiName: "DA_Olaf19", hex: 23 },
+    { apiName: "DA_Taric19", hex: 2 },
+    { apiName: "DA_Olaf19", hex: 3 },
+    { apiName: "DA_Draven19", hex: 23, carry: true, items: ["TFT_Item_InfinityEdge", "TFT_Item_SpearOfShojin"] },
     { apiName: "DA_Gnar19", hex: 24 },
-    { apiName: "DA_Taric19", hex: 25 },
   ],
   augments: [
     "DA_AllThatShimmers",
@@ -59,7 +58,7 @@ export default {
     "Kai'Sa can also hold Titanic Hydra, Gambler's Blade and IllBeats Emblem.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-draven-kaisa",

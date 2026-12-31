@@ -31,10 +31,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Taric19", hex: 22 },
-    { apiName: "DA_Yunara19", hex: 23 },
-    { apiName: "DA_Elise19", hex: 24 },
-    { apiName: "DA_Annie19", hex: 25, carry: true, items: ["TFT_Item_JeweledGauntlet", "TFT_Item_SpearOfShojin"] },
+    { apiName: "DA_Annie19", hex: 2, carry: true, items: ["TFT_Item_JeweledGauntlet", "TFT_Item_SpearOfShojin"] },
+    { apiName: "DA_Elise19", hex: 3 },
+    { apiName: "DA_Taric19", hex: 4 },
+    { apiName: "DA_Yunara19", hex: 24 },
   ],
   augments: [
     "DA_Annie19_HeroAugment",
@@ -52,7 +52,7 @@ export default {
     "Annie can also hold Spear of Shojin, Jeweled Gauntlet and Hextech Gunblade.",
     "Favor item and economy augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-tibbers-i-cant-see-the-stage-annie",

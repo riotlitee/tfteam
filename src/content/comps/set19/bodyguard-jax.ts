@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Easy",
   summary:
-    "A 2-cost reroll comp built around three-star Jax. Jax (Titan's Resolve, Bloodthirster and Spear of Shojin) carries alongside Seraphine (Morellonomicon, Void Staff and Spear of Shojin). The board runs 6 Bodyguard and 1 Heartsteel.",
+    "A 2-cost reroll comp built around three-star Jax. Jax (Titan's Resolve, Bloodthirster and Spear of Shojin) carries. The board runs 6 Bodyguard, 2 EDM and 1 Heartsteel.",
   board: [
     {
       apiName: "DA_Nasus19",
@@ -32,20 +32,19 @@ export default {
       apiName: "DA_Seraphine19_Indie",
       hex: 21,
       star: 3,
-      carry: true,
       items: ["TFT_Item_Morellonomicon", "TFT_Item_StatikkShiv", "TFT_Item_SpearOfShojin"],
     },
   ],
   early: [
+    { apiName: "DA_Annie19", hex: 2 },
+    { apiName: "DA_Kennen19", hex: 3 },
     {
       apiName: "DA_Jax19",
-      hex: 22,
+      hex: 4,
       carry: true,
       items: ["TFT_Item_SpearOfShojin", "TFT_Item_TitansResolve", "TFT_Item_Bloodthirster"],
     },
-    { apiName: "DA_Yunara19", hex: 23 },
-    { apiName: "DA_Kennen19", hex: 24 },
-    { apiName: "DA_Annie19", hex: 25 },
+    { apiName: "DA_Yunara19", hex: 24 },
   ],
   augments: [
     "DA_PortableForge",
@@ -63,7 +62,7 @@ export default {
     "Jax can also hold Dawncore and Lich Bane.",
     "Favor item, economy and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-jaxdd",

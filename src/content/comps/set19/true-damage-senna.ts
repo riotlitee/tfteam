@@ -8,7 +8,7 @@ export default {
   playstyle: "Reroll",
   difficulty: "Hard",
   summary:
-    "A 3-cost reroll comp built around three-star Senna. Senna (2× Spear of Shojin and Infinity Edge) carries alongside Yasuo (Sterak's Gage, Infinity Edge and Hand Of Justice). The board runs 5 True Damage, 2 Hitmaker and 2 Slayer.",
+    "A 3-cost reroll comp built around three-star Senna. Senna (2× Spear of Shojin and Infinity Edge) carries. The board runs 5 True Damage, 2 Hitmaker and 2 Slayer.",
   board: [
     {
       apiName: "DA_Amumu19",
@@ -19,7 +19,6 @@ export default {
     {
       apiName: "DA_Yasuo19",
       hex: 19,
-      carry: true,
       items: ["TFT_Item_SteraksGage", "TFT_Item_InfinityEdge", "TFT_Item_UnstableConcoction"],
     },
     { apiName: "DA_Ekko19", hex: 21 },
@@ -36,10 +35,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Senna19", hex: 22, carry: true, items: ["TFT_Item_SpearOfShojin", "TFT_Item_InfinityEdge"] },
-    { apiName: "DA_Lillia19", hex: 23 },
-    { apiName: "DA_Kennen19", hex: 24 },
-    { apiName: "DA_Qiyana19", hex: 25 },
+    { apiName: "DA_Lillia19", hex: 2 },
+    { apiName: "DA_Kennen19", hex: 3 },
+    { apiName: "DA_Qiyana19", hex: 4 },
+    { apiName: "DA_Senna19", hex: 24, carry: true, items: ["TFT_Item_SpearOfShojin", "TFT_Item_InfinityEdge"] },
   ],
   augments: [
     "DA_TrueDamage19_PainIntoPassion",
@@ -55,9 +54,10 @@ export default {
     "On carousels and early slams, look for Spear of Shojin, Infinity Edge, Gargoyle Stoneplate and Sparring Gloves.",
     "At level 9, add Qiyana and Miss Fortune to the board.",
     "Senna can also hold Gold Collector, Silvermere Dawn and Fishbones.",
+    "Amumu can also hold Horizon Focus.",
     "Favor economy and item augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-sad-senna",

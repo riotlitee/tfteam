@@ -1,14 +1,14 @@
 import type { Comp } from "../../types";
 
 export default {
-  slug: "set19-rock-vayne-vladimir",
-  name: "Rock Vayne & Vladimir",
+  slug: "set19-rock-vayne-fast-8",
+  name: "Rock Vayne (Fast 8)",
   set: 19,
   tier: "B",
   playstyle: "Fast 8",
   difficulty: "Medium",
   summary:
-    "A level 8 comp that rolls for Vayne. Vayne (Guinsoo's Rageblade, Infinity Edge and Last Whisper) carries alongside Vladimir (Blue Buff, Morellonomicon and Void Staff). The board runs 3 Rock, 2 Arcanist and 2 Classical.",
+    "A level 8 comp that rolls for Vayne. Vayne (Guinsoo's Rageblade, Infinity Edge and Last Whisper) carries. The board runs 3 Rock, 2 Arcanist and 2 Classical.",
   board: [
     { apiName: "DA_Swain19", hex: 0 },
     { apiName: "DA_Galio19", hex: 2 },
@@ -18,7 +18,6 @@ export default {
     {
       apiName: "DA_Vladimir19",
       hex: 18,
-      carry: true,
       items: ["TFT_Item_BlueBuff", "TFT_Item_Morellonomicon", "TFT_Item_StatikkShiv"],
     },
     { apiName: "DA_Pyke19", hex: 20, items: ["TFT_Item_GuardianAngel", "TFT_Item_SteraksGage"] },
@@ -31,10 +30,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Karthus19", hex: 22 },
-    { apiName: "DA_Taric19", hex: 23 },
-    { apiName: "DA_Olaf19", hex: 24 },
-    { apiName: "DA_Gnar19", hex: 25, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_LastWhisper"] },
+    { apiName: "DA_Taric19", hex: 2 },
+    { apiName: "DA_Olaf19", hex: 3 },
+    { apiName: "DA_Karthus19", hex: 23 },
+    { apiName: "DA_Gnar19", hex: 24, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_LastWhisper"] },
   ],
   augments: [
     "DA_BodyguardTraining",
@@ -52,7 +51,7 @@ export default {
     "Vayne can also hold Gold Collector, Gambler's Blade and Flickerblades.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-jazz-vayne",

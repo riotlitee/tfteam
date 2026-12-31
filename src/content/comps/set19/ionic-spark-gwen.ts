@@ -8,7 +8,7 @@ export default {
   playstyle: "Fast 8",
   difficulty: "Medium",
   summary:
-    "A level 8 comp that rolls for Gwen. Gwen (Morellonomicon, Jeweled Gauntlet and Hand Of Justice) carries alongside Jinx (Guinsoo's Rageblade, Last Whisper and Infinity Edge). The board runs 7 Ionic Spark, 2 Bodyguard and 2 Frontman.",
+    "A level 8 comp that rolls for Gwen. Gwen (Morellonomicon, Jeweled Gauntlet and Hand Of Justice) carries. The board runs 7 Ionic Spark, 2 Bodyguard and 2 Frontman.",
   board: [
     {
       apiName: "DA_Shyvana19",
@@ -28,17 +28,16 @@ export default {
     {
       apiName: "DA_Jinx19",
       hex: 21,
-      carry: true,
       items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_LastWhisper", "TFT_Item_InfinityEdge"],
     },
     { apiName: "DA_MissFortune19", hex: 23 },
     { apiName: "DA_Aurora19", hex: 27 },
   ],
   early: [
-    { apiName: "DA_Annie19", hex: 22 },
-    { apiName: "DA_Elise19", hex: 23, items: ["TFT_Item_GargoyleStoneplate"] },
-    { apiName: "DA_Sett19", hex: 24 },
-    { apiName: "DA_Yunara19", hex: 25, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_InfinityEdge"] },
+    { apiName: "DA_Elise19", hex: 2, items: ["TFT_Item_GargoyleStoneplate"] },
+    { apiName: "DA_Sett19", hex: 3 },
+    { apiName: "DA_Annie19", hex: 4 },
+    { apiName: "DA_Yunara19", hex: 24, items: ["TFT_Item_GuinsoosRageblade", "TFT_Item_InfinityEdge"] },
   ],
   augments: [
     "DA_IonicSpark19_LightUpTheSky",
@@ -55,7 +54,7 @@ export default {
     "At level 9, add Rell, Nunu & Willump and Vi to the board.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-ionic-spark",

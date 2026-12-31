@@ -29,7 +29,7 @@ export default {
     { apiName: "DA_Kayle19", hex: 21, items: ["TFT_Item_RapidFireCannon"] },
   ],
   early: [
-    { apiName: "DA_Olaf19", hex: 22 },
+    { apiName: "DA_Olaf19", hex: 3 },
     { apiName: "DA_Ziggs19", hex: 23 },
     { apiName: "DA_Gnar19", hex: 24, items: ["DA_Swiftstriker19_Emblem"] },
     { apiName: "DA_Karthus19", hex: 25 },
@@ -49,7 +49,7 @@ export default {
     "Graves can also hold Hellfire Hatchet, Titanic Hydra and Death's Defiance.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-swiftstriker-graves",

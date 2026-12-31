@@ -8,7 +8,7 @@ export default {
   playstyle: "Fast 8",
   difficulty: "Medium",
   summary:
-    "A level 8 comp that rolls for Jinx. Jinx (Last Whisper, Infinity Edge and Guinsoo's Rageblade) carries alongside Yuumi (Blue Buff, Jeweled Gauntlet and Striker's Flail). The board runs 3 Jazz, 3 Ionic Spark and 2 Arcanist.",
+    "A level 8 comp that rolls for Jinx. Jinx (Last Whisper, Infinity Edge and Guinsoo's Rageblade) carries. The board runs 3 Jazz, 3 Ionic Spark and 2 Arcanist.",
   board: [
     { apiName: "DA_Galio19", hex: 1 },
     { apiName: "DA_Annie19", hex: 2 },
@@ -21,7 +21,6 @@ export default {
     {
       apiName: "DA_Yuumi19",
       hex: 21,
-      carry: true,
       items: ["TFT_Item_BlueBuff", "TFT_Item_JeweledGauntlet", "TFT_Item_PowerGauntlet"],
     },
     { apiName: "DA_Mel19", hex: 23, items: ["TFT_Item_StatikkShiv", "TFT_Item_Morellonomicon"] },
@@ -35,10 +34,10 @@ export default {
     },
   ],
   early: [
-    { apiName: "DA_Renekton19", hex: 22 },
-    { apiName: "DA_Zoe19", hex: 23, items: ["TFT_Item_BlueBuff", "TFT_Item_JeweledGauntlet"] },
-    { apiName: "DA_Taric19", hex: 24 },
-    { apiName: "DA_Annie19", hex: 25 },
+    { apiName: "DA_Annie19", hex: 2 },
+    { apiName: "DA_Taric19", hex: 3 },
+    { apiName: "DA_Renekton19", hex: 4 },
+    { apiName: "DA_Zoe19", hex: 24, items: ["TFT_Item_BlueBuff", "TFT_Item_JeweledGauntlet"] },
   ],
   augments: [
     "DA_ClutteredMind",
@@ -55,7 +54,7 @@ export default {
     "At level 9, add Alistar, Thresh and Vi to the board.",
     "Favor economy, item and combat augments, in that order.",
   ],
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-31",
   source: {
     name: "TFT Academy",
     url: "https://tftacademy.com/tierlist/comps/set-19-ionic-spazz",
